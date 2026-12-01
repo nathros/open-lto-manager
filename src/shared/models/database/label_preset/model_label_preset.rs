@@ -2,7 +2,7 @@ use dioxus::fullstack::serde::{Deserialize, Serialize};
 use enum_iterator::Sequence;
 #[cfg(feature = "server")]
 use rusqlite::{
-    ToSql, ffi,
+    ToSql,
     types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef},
 };
 use std::fmt;

@@ -1,8 +1,10 @@
 use enum_iterator::Sequence;
 
+use crate::static_concat;
+
 use super::css::Css;
 
-#[derive(Sequence)]
+#[derive(Sequence, PartialEq)]
 pub enum Id {
     HeaderBaseAnchor,
     HeaderNotificationIcon,
@@ -22,7 +24,7 @@ pub enum Id {
 
     FileViewerSettingsAnchorVirtual,
     FileViewerContextMenuVirtual,
-    FileViewerNewFolder,
+    FileViewerDialog,
     FileViewerSettingsAnchorPhysical,
     FileViewerContextMenuPhysical,
 
@@ -59,7 +61,7 @@ impl Id {
 
             Id::FileViewerSettingsAnchorVirtual => "fv-v-set",
             Id::FileViewerContextMenuVirtual => "fv-v-con",
-            Id::FileViewerNewFolder => "fv-v-dir",
+            Id::FileViewerDialog => "fv-v-dia",
             Id::FileViewerSettingsAnchorPhysical => "fv-p-set",
             Id::FileViewerContextMenuPhysical => "fv-p-con",
 
@@ -73,6 +75,63 @@ impl Id {
             Id::ModalSandpitSuccess => "modal-sandpit_s",
             Id::ContextMenuSandpit => "context-sandpit_s",
             Id::DropDownSandpitSingleAnchor => "sandpit-dropdown_a",
+        }
+    }
+
+    // Can be used as second part of an Id pair, for anchors for example
+    pub const fn as_str_postfix(&self) -> &str {
+        const POSTFIX: &str = "_m";
+        match self {
+            Id::HeaderBaseAnchor => static_concat!(Id::HeaderBaseAnchor.as_str(), POSTFIX),
+            Id::HeaderNotificationIcon => {
+                static_concat!(Id::HeaderNotificationIcon.as_str(), POSTFIX)
+            }
+            Id::HeaderNotificationMenu => {
+                static_concat!(Id::HeaderNotificationMenu.as_str(), POSTFIX)
+            }
+            Id::HeaderInfoIcon => static_concat!(Id::HeaderInfoIcon.as_str(), POSTFIX),
+            Id::HeaderInfoMenu => static_concat!(Id::HeaderInfoMenu.as_str(), POSTFIX),
+            Id::HeaderUserIcon => static_concat!(Id::HeaderUserIcon.as_str(), POSTFIX),
+            Id::HeaderUserMenu => static_concat!(Id::HeaderUserMenu.as_str(), POSTFIX),
+            Id::HeaderAccentIcon => static_concat!(Id::HeaderAccentIcon.as_str(), POSTFIX),
+            Id::HeaderAccentMenu => static_concat!(Id::HeaderAccentMenu.as_str(), POSTFIX),
+            Id::HeaderIconIcon => static_concat!(Id::HeaderIconIcon.as_str(), POSTFIX),
+            Id::HeaderIconMenu => static_concat!(Id::HeaderIconMenu.as_str(), POSTFIX),
+            Id::HeaderThemeIcon => static_concat!(Id::HeaderThemeIcon.as_str(), POSTFIX),
+            Id::HeaderThemeMenu => static_concat!(Id::HeaderThemeMenu.as_str(), POSTFIX),
+
+            Id::AccentPicker => static_concat!(Id::AccentPicker.as_str(), POSTFIX),
+
+            Id::FileViewerSettingsAnchorVirtual => {
+                static_concat!(Id::FileViewerSettingsAnchorVirtual.as_str(), POSTFIX)
+            }
+            Id::FileViewerContextMenuVirtual => {
+                static_concat!(Id::FileViewerContextMenuVirtual.as_str(), POSTFIX)
+            }
+            Id::FileViewerDialog => static_concat!(Id::FileViewerDialog.as_str(), POSTFIX),
+            Id::FileViewerSettingsAnchorPhysical => {
+                static_concat!(Id::FileViewerSettingsAnchorPhysical.as_str(), POSTFIX)
+            }
+            Id::FileViewerContextMenuPhysical => {
+                static_concat!(Id::FileViewerContextMenuPhysical.as_str(), POSTFIX)
+            }
+
+            Id::GenerateLabelPresetMenu => {
+                static_concat!(Id::GenerateLabelPresetMenu.as_str(), POSTFIX)
+            }
+            Id::GenerateLabelPresetDialog => {
+                static_concat!(Id::GenerateLabelPresetDialog.as_str(), POSTFIX)
+            }
+
+            Id::ModalJob => static_concat!(Id::ModalJob.as_str(), POSTFIX),
+            Id::ModalSandpitError => static_concat!(Id::ModalSandpitError.as_str(), POSTFIX),
+            Id::ModalSandpitWarning => static_concat!(Id::ModalSandpitWarning.as_str(), POSTFIX),
+            Id::ModalSandpitInfo => static_concat!(Id::ModalSandpitInfo.as_str(), POSTFIX),
+            Id::ModalSandpitSuccess => static_concat!(Id::ModalSandpitSuccess.as_str(), POSTFIX),
+            Id::ContextMenuSandpit => static_concat!(Id::ContextMenuSandpit.as_str(), POSTFIX),
+            Id::DropDownSandpitSingleAnchor => {
+                static_concat!(Id::DropDownSandpitSingleAnchor.as_str(), POSTFIX)
+            }
         }
     }
 }
@@ -89,9 +148,41 @@ mod tests {
     fn check_duplicates() {
         let enums = all::<Id>().collect::<Vec<Id>>();
 
-        let all_str_vec: Vec<&str> = enums.iter().map(|f| f.as_str()).collect();
-        let all_str_map: HashSet<&str> = HashSet::from_iter(all_str_vec.iter().cloned());
-
-        assert!(all_str_map.len() == all_str_vec.len(), "Duplicate id found");
+        {
+            // Check all as_str
+            let all_str_vec: Vec<&str> = enums.iter().map(|f| f.as_str()).collect();
+            let all_str_map: HashSet<&str> = HashSet::from_iter(all_str_vec.iter().cloned());
+            assert!(
+                all_str_map.len() == all_str_vec.len(),
+                "Duplicate as_str() found"
+            );
+        }
+        {
+            // Check all as_str_postfix
+            let all_str_vec: Vec<&str> = enums.iter().map(|f| f.as_str_postfix()).collect();
+            let all_str_map: HashSet<&str> = HashSet::from_iter(all_str_vec.iter().cloned());
+            assert!(
+                all_str_map.len() == all_str_vec.len(),
+                "Duplicate as_str_postfix() found"
+            );
+        }
+        {
+            // Check as_str and as_str_postfix for duplicates
+            let all_str_vec: Vec<&str> = enums.iter().map(|f| f.as_str()).collect();
+            let all_as_str_postfix_vec: Vec<&str> =
+                enums.iter().map(|f| f.as_str_postfix()).collect();
+            let mut all_map: HashSet<&str> = HashSet::from_iter(all_str_vec.iter().cloned());
+            all_map.extend(all_as_str_postfix_vec.clone());
+            //println!(
+            //    "{} {} {}",
+            //    all_str_vec.len(),
+            //    all_as_str_postfix_vec.len(),
+            //    all_map.len()
+            //);
+            assert!(
+                all_map.len() == (all_str_vec.len() + all_as_str_postfix_vec.len()),
+                "Duplicate between as_str() and as_str_postfix() found"
+            );
+        }
     }
 }

@@ -1,9 +1,11 @@
 use dioxus::prelude::*;
 
+use crate::frontend::id::Id;
+
 #[derive(Props, PartialEq, Clone)]
 pub struct DropDownConfig {
     #[props]
-    pub anchor_id: &'static str,
+    pub anchor_id: &'static Id,
 
     #[props]
     pub anchor: Element,

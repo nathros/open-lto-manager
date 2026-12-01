@@ -22,6 +22,25 @@ pub struct FileViewInfo {
     pub icon: String,
 }
 
+impl FileView {
+    pub fn select_single_item(&mut self, index: usize, force: bool) {
+        self.children.iter_mut().enumerate().for_each(|(i, f)| {
+            if i == index {
+                f.is_selected = if force { true } else { !f.is_selected };
+            } else {
+                f.is_selected = i == index;
+            }
+        });
+    }
+
+    pub fn selected(&self) -> Option<&FileViewInfo> {
+        if let Some(selected) = self.children.iter().find(|f| f.is_selected) {
+            return Some(selected);
+        }
+        None
+    }
+}
+
 impl FileViewInfo {
     pub fn sort(children: &mut [FileViewInfo]) {
         children.sort_by(|a, b| {

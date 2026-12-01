@@ -7,18 +7,17 @@ use crate::{
 
 #[component]
 pub fn DropDown(props: DropDownConfig) -> Element {
-    let menu_id = [props.anchor_id, "_m"].concat();
     rsx! {
         button {
-            id: props.anchor_id,
+            id: props.anchor_id.as_str(),
             class: Css::BTN_RESET,
-            "popovertarget": menu_id.clone(),
+            "popovertarget": props.anchor_id.as_str_postfix(),
             {props.anchor}
         }
         div {
-            id: menu_id,
+            id: props.anchor_id.as_str_postfix(),
             class: [Css::HEADER_DROPDOWN_CONTENT, either!(props.top, Css::TOP, "")].concat(),
-            "anchor": props.anchor_id,
+            "anchor": props.anchor_id.as_str(),
             popover: "auto",
             {props.children}
         }

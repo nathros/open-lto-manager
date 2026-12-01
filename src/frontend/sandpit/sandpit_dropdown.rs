@@ -8,7 +8,7 @@ use crate::frontend::{
 pub fn SandpitDropDown() -> Element {
     rsx! {
         DropDown {
-            anchor_id: Id::DropDownSandpitSingleAnchor.as_str(),
+            anchor_id: &Id::DropDownSandpitSingleAnchor,
             anchor: rsx! {
                 FakeButton { primary: true, text: "Click Single".to_string() }
             },

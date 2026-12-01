@@ -4,6 +4,7 @@ use crate::{
     frontend::{
         css::Css,
         elements::input::{Input, InputType},
+        id::Id,
         js::js_close,
         modules::dialog::Dialog,
     },
@@ -14,16 +15,19 @@ use crate::{
 #[derive(Props, PartialEq, Clone)]
 pub struct DialogFieldProps {
     #[props]
-    id: &'static str,
+    id: &'static Id,
 
     #[props]
     label: &'static str,
+
+    #[props(optional)]
+    value: Signal<String>,
 
     #[props]
     validator: Validator<String>,
 
     #[props]
-    save: Callback<String>,
+    on_save: Callback<String>,
     // For async Callback with same call signature
     // https://github.com/DioxusLabs/dioxus/discussions/5207
     // Just use spawn() for now
@@ -32,20 +36,20 @@ pub struct DialogFieldProps {
 
 #[component]
 pub fn DialogField(props: DialogFieldProps) -> Element {
-    let mut input_value = use_signal(|| "".to_string());
+    let mut input_value = props.value;
     let mut input_error = use_signal(|| None);
     use_memo(move || {
         input_error.set(props.validator.validate(&input_value()));
     });
     let mut close_dialog = move || {
-        js_close(props.id);
-        props.save.call(input_value());
+        js_close(props.id.as_str());
+        props.on_save.call(input_value());
         input_value.write().clear();
     };
 
     rsx! {
         Dialog {
-            id: props.id,
+            id: props.id.as_str(),
             button_bar: true,
             button_bar_save: true,
             button_bar_close: true,

@@ -152,7 +152,7 @@ impl RecordUpdate<RecordFile> for TableFile<RecordFile> {
                     created = ?6,
                     modified = ?7,
                     hash = ?8,
-                    icon = ?9,
+                    icon = ?9
                 WHERE id = ?10",
             params![
                 record.file_name_virt,
@@ -226,6 +226,31 @@ impl TableFile<RecordFile> {
         .collect::<Result<Vec<RecordFile>, rusqlite::Error>>()
     }
 
+    pub fn rename_virt_dir(original_path: String, new_name: &String) -> String {
+        /* file_path_virt is used to search for a dir
+         *
+         * file_name_virt      file_path_virt
+         * txt                 /Documents/txt/
+         *
+         * Rename to json should become for this record, they must match
+         * json                /Documents/json/
+         */
+        let mut count: isize = original_path.len() as isize;
+        for c in original_path.chars().rev().skip(1) {
+            if c == '/' {
+                break;
+            }
+            count -= 1;
+        }
+        count -= 2;
+
+        if count < 0 {
+            count = 0;
+        }
+
+        format!("{}/{}/", &original_path[0..(count as usize)], new_name)
+    }
+
     pub fn insert_root_dir(db: &Connection, user_id: i64) -> Result<i64, rusqlite::Error> {
         let record = RecordFile::root_dir(user_id);
         db.execute(
@@ -287,6 +312,25 @@ pub mod tests {
         assert!(
             conn.table_exists(None, "file").unwrap(),
             "create_table() reported Ok but table does not exist"
+        );
+    }
+
+    #[test]
+    fn rename_virt_dir_from_path() {
+        assert_eq!(
+            TableFile::<RecordFile>::rename_virt_dir("/test/end/".to_string(), &"new".to_string()),
+            "/test/new/"
+        );
+        assert_eq!(
+            TableFile::<RecordFile>::rename_virt_dir(
+                "/test/middle/nested/".to_string(),
+                &"new".to_string()
+            ),
+            "/test/middle/new/"
+        );
+        assert_eq!(
+            TableFile::<RecordFile>::rename_virt_dir("/".to_string(), &"new".to_string()),
+            "/new/"
         );
     }
 }

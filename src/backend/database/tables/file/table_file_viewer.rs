@@ -1,6 +1,6 @@
 use chrono::Local;
 use rusqlite::{Connection, params};
-use tracing::info;
+use tracing::{error, info, warn};
 
 use crate::{
     backend::database::{
@@ -8,7 +8,10 @@ use crate::{
         tables::{file::table_file::TableFile, table::RecordFill},
     },
     shared::{
-        models::file_view::{FileView, FileViewInfo},
+        models::{
+            database::file::model_file::RecordFile,
+            file_view::{FileView, FileViewInfo},
+        },
         validator::{validator_base::TValidator, validators::Validators},
     },
 };
@@ -98,11 +101,8 @@ impl TableFile<FileView> {
         name: String,
         parent: String,
     ) -> Result<bool, rusqlite::Error> {
-        if let Some(error) = Validators::virtual_dir_name(
-            vec![], // Duplicates handled by database UNIQUE constraint
-        )
-        .validate(&name)
-        {
+        // Duplicates handled by database UNIQUE constraint
+        if let Some(error) = Validators::virtual_dir_name(vec![]).validate(&name) {
             return Err(database_generic_error(error));
         }
 
@@ -147,6 +147,169 @@ impl TableFile<FileView> {
             params![parent, user_id, name, new_path, now],
         )? > 0)
     }
+
+    pub fn rename(
+        db: &Connection,
+        user_id: i64,
+        name: String,
+        id: i64,
+    ) -> Result<bool, rusqlite::Error> {
+        // Duplicates handled by database UNIQUE constraint
+        if let Some(error) = Validators::virtual_dir_name(vec![]).validate(&name) {
+            return Err(database_generic_error(error));
+        }
+
+        // If NULL then this is a file
+        let file_path_virt: Option<String> = db.query_one(
+            "SELECT
+                    file_path_virt
+                FROM
+                    file
+                WHERE
+                    id = ?1",
+            params![id],
+            |row: &rusqlite::Row<'_>| {
+                let path = row.get(0)?;
+                Ok(path)
+            },
+        )?;
+
+        if let Some(original_path) = file_path_virt {
+            Self::rename_dir(db, user_id, name, id, original_path)
+        } else {
+            Self::rename_file(db, user_id, name, id)
+        }
+    }
+
+    fn rename_dir(
+        db: &Connection,
+        user_id: i64,
+        name: String,
+        id: i64,
+        original_path: String,
+    ) -> Result<bool, rusqlite::Error> {
+        // When renaming a dir all children file_path_virt needs to update so they can be searchable
+
+        let new_path = TableFile::<RecordFile>::rename_virt_dir(original_path.clone(), &name);
+        // NULL parent_id is root, do not rename root, check user owns this file
+
+        // FIXME a failure here can leave database in bad state, use transaction
+        // Get all children directories of this dir: (id, file_path_virt)
+        // Check user owns this file
+        struct CDir {
+            id: i64,
+            file_path_virt: String,
+        }
+        let children_dirs = db
+            .prepare(
+                "SELECT
+                        id,
+                        file_path_virt
+                    FROM
+                        file
+                    WHERE
+                        user_id = ?1 AND
+                        file_path_virt LIKE ?2",
+            )?
+            .query_map(
+                params![user_id, format!("{}_%", original_path)], // _% is 1 or more character after
+                |row| {
+                    Ok(CDir {
+                        id: row.get(0)?,
+                        file_path_virt: row.get(1)?,
+                    })
+                },
+            )?
+            .collect::<Result<Vec<CDir>, rusqlite::Error>>()?;
+
+        if !children_dirs.is_empty() {
+            let mut update_children_sql = "UPDATE file\nSET file_path_virt = CASE id\n".to_string();
+            let mut children_id_list = "".to_string();
+
+            // Prevent allocations
+            update_children_sql.reserve(children_dirs.len() * (new_path.len() + 3));
+            let len = children_dirs
+                .last()
+                .unwrap_or(&CDir {
+                    id: 0,
+                    file_path_virt: "".to_string(),
+                })
+                .id
+                .to_string()
+                .len()
+                + 3;
+            children_id_list.reserve(children_dirs.len() * len);
+
+            for child in children_dirs.iter() {
+                let updated_path = format!(
+                    "{}{}",
+                    new_path,
+                    &child.file_path_virt[original_path.len()..child.file_path_virt.len()]
+                );
+                update_children_sql
+                    .push_str(format!("WHEN {} THEN '{}'\n", child.id, updated_path).as_str());
+                children_id_list.push_str(child.id.to_string().as_str());
+                children_id_list.push(',');
+            }
+            children_id_list.pop(); // Remove last ','
+            update_children_sql.push_str("END\n");
+            update_children_sql.push_str("WHERE ID IN (");
+            update_children_sql.push_str(&children_id_list);
+            update_children_sql.push(')');
+            // Update children first
+            /* Example target SQL
+               UPDATE file
+                   SET file_path_virt = CASE id
+                       WHEN 7 THEN 'new A'
+                       WHEN 8 THEN 'new B'
+                   END
+               WHERE ID IN (7, 8)
+            */
+            if db.execute(update_children_sql.as_str(), params![])? != children_dirs.len() {
+                return Err(database_generic_error(
+                    "Not all children updated".to_string(),
+                ));
+            }
+        }
+
+        // Now update target dir
+        Ok(db.execute(
+            "UPDATE file SET
+                        file_name_virt = ?1,
+                        file_path_virt = ?2
+                    WHERE
+                        user_id = ?3 AND
+                        id = ?4 AND
+                        parent_id is not(NULL)",
+            params![name, new_path, user_id, id],
+        )? > 0)
+    }
+
+    fn rename_file(
+        db: &Connection,
+        user_id: i64,
+        name: String,
+        id: i64,
+    ) -> Result<bool, rusqlite::Error> {
+        // Check null parentid to no rename root and check user owns this file
+        Ok(db.execute(
+            "UPDATE file SET
+                    file_name_virt = ?1
+                WHERE
+                    user_id = ?2 AND
+                    id = ?3 AND
+                    parent_id is not(NULL)",
+            params![name, user_id, id],
+        )? > 0)
+    }
+
+    pub fn delete(db: &Connection, user_id: i64, id: i64) -> Result<bool, rusqlite::Error> {
+        // Check user owns this file
+        Ok(db.execute(
+            "DELETE FROM file WHERE user_id = ?1 AND id = ?2;",
+            params![user_id, id],
+        )? > 0)
+    }
 }
 
 #[cfg(test)]
@@ -179,7 +342,7 @@ pub mod tests {
             TableFile::<FileView>::add_new_dir(
                 &conn,
                 user.id,
-                "long_long_long_long_long_long_long_long_long_long_long_long_long_long".to_string(),
+                (0..64).map(|_| "long").collect(), // 64 x 4 = 256 chars
                 user_root_dir.clone(),
             )
             .is_err()

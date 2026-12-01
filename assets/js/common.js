@@ -1,13 +1,25 @@
 function showModal(id) {
-	document.getElementById(id).showModal();
+	try {
+		document.getElementById(id).showModal();
+	} catch (e) {
+		alert(`showModal[id=${id}]: ${e}`);
+	}
 }
 
 function close(id) {
-	document.getElementById(id).close();
+	try {
+		document.getElementById(id).close();
+	} catch (e) {
+		alert(`close[id=${id}]: ${e}`);
+	}
 }
 
 function hidePopover(id) {
-	document.getElementById(id).hidePopover();
+	try {
+		document.getElementById(id).hidePopover();
+	} catch (e) {
+		alert(`hidePopover[id=${id}]: ${e}`);
+	}
 }
 
 function copyToClipboard(str) {
@@ -67,7 +79,9 @@ function downloadFile(url, method, contentType, body) {
 function showContextMenu(id, xPos, yPos) {
 	// Show menu, expect element to be a <button> with with a popovertarget
 	const element = document.getElementById(id);
-	element.style.top = `${yPos - 3}px`;
-	element.style.left = `${xPos - 3}px`;
-	element.click(); // Show menu
+	if (element) {
+		element.style.top = `${yPos - 3}px`;
+		element.style.left = `${xPos - 3}px`;
+		element.click(); // Show menu
+	}
 }

@@ -7,17 +7,16 @@ use crate::{
 
 #[component]
 pub fn ContextMenu(props: ContextMenuConfig) -> Element {
-    let menu_id = [props.anchor_id, "_m"].concat();
     rsx! {
         button {
-            id: props.anchor_id,
+            id: props.anchor_id.as_str(),
             class: static_concat!(Css::CONTEXT_MENU_ANCHOR, Css::HIDDEN_BUTTON_ANCHOR),
-            "popovertarget": menu_id.clone(),
+            "popovertarget": props.anchor_id.as_str_postfix(),
         }
         div {
-            id: menu_id,
+            id: props.anchor_id.as_str_postfix(),
             class: static_concat!(Css::CONTEXT_MENU, Css::HEADER_DROPDOWN_CONTENT),
-            "anchor": props.anchor_id,
+            "anchor": props.anchor_id.as_str(),
             popover: "auto",
             {props.children}
         }

@@ -468,7 +468,7 @@ fn GenLabelInner() -> Element {
                         },
                     }
                     DropDown {
-                        anchor_id: Id::GenerateLabelPresetMenu.as_str(),
+                        anchor_id: &Id::GenerateLabelPresetMenu,
                         anchor: rsx! {
                             FakeButton { icon: Icons::STAR }
                         },
@@ -519,13 +519,13 @@ fn GenLabelInner() -> Element {
                 }
             }
             DialogField {
-                id: Id::GenerateLabelPresetDialog.as_str(),
+                id: &Id::GenerateLabelPresetDialog,
                 label: "Preset Name",
                 validator: Validator::<String>::create()
                     .with_not_empty()
                     .with_max_length(24)
                     .no_duplicates(presets().iter().map(|f| f.name.clone()).collect()),
-                save: use_callback(move |value: String| {
+                on_save: use_callback(move |value: String| {
                     spawn(async move {
                         save_preset(value, options()).await;
                     });

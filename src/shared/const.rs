@@ -19,6 +19,6 @@ impl Const {
     pub const BARCODE_VALID_CHARS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -$%./+*";
     pub const BARCODE_ALLOWED_CHARS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -$%./+";
 
-    pub const FILENAME_DISALLOW: &str = "/\0";
-    pub const FILENAME_MAX_LEN: usize = 64;
+    pub const FILENAME_DISALLOW: &str = "/\0"; // Characters to disallow in filename, / and newline
+    pub const FILENAME_MAX_LEN: usize = 255; // Max filename len
 }

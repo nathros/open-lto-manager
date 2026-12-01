@@ -16,7 +16,7 @@ pub fn SandpitContextMenu() -> Element {
             },
             p { "Right click in here" }
 
-            ContextMenu { anchor_id: Id::ContextMenuSandpit.as_str(),
+            ContextMenu { anchor_id: &Id::ContextMenuSandpit,
                 p { "{text}" }
                 p { "{text}" }
                 p { "{text}" }

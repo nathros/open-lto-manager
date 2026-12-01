@@ -2,6 +2,11 @@ use dioxus::html::{InteractionLocation, MouseEvent};
 use serde_json::Value;
 use wasm_bindgen::prelude::*;
 
+// Note: unhandled exceptions are fatal and require page refresh
+// To handle exception use
+// #[wasm_bindgen(catch)]
+// fn js_call() -> Result<(), JsValue>;
+
 #[wasm_bindgen]
 extern "C" {
     fn systemCanvas(); // Defined in assets/js/header.js
