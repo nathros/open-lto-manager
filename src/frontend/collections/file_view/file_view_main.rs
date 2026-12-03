@@ -6,7 +6,7 @@ use std::path;
 use crate::{
     backend::api::{
         api_file_view::{
-            fv_physical_files_in_dir, fv_virtual_delete, fv_virtual_files_in_dir,
+            fv_physical_files_in_dir, fv_virtual_delete, fv_virtual_files_in_dir, fv_virtual_icon,
             fv_virtual_new_dir, fv_virtual_rename, fv_working_dir,
         },
         api_user::update_user,
@@ -27,6 +27,7 @@ use crate::{
         js::{js_hide_popover, js_show_context_menu, js_show_modal},
     },
     shared::{
+        r#const::Const,
         models::{
             database::user::model_user::{FileTheme, RecordUserConfig},
             file_view::FileView,
@@ -171,6 +172,27 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         }
     };
 
+    let change_icon = move |icon: &'static str, id: i64| async move {
+        match fv_virtual_icon(icon.to_string(), id).await {
+            Ok(added) => {
+                if added {
+                    fetch_dir.with_mut(|opt_f| {
+                        if let Some(fv) = opt_f
+                            && let Some(selected) = fv.selected_mut()
+                        {
+                            selected.icon = icon.to_string(); // No need to refetch
+                        }
+                    });
+                } else {
+                    error!("Failed to rename");
+                }
+            }
+            Err(e) => {
+                error!("Failed to rename {}", e);
+            }
+        }
+    };
+
     let mut select_item = move |index: usize, force: bool| {
         fetch_dir.with_mut(|opt_f| {
             if let Some(fv) = opt_f {
@@ -245,6 +267,35 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                 span { class: static_concat!(Css::ICON, Css::SM, Icons::X_MARK) }
                                                 span { "Delete" }
                                             }
+                                            if let Some(selected) = dir.selected() &&
+                                                selected.is_dir &&
+                                                let id = selected.id {
+                                                hr {}
+                                                button {
+                                                    class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
+                                                    id: Id::FileViewerContextMenuVirtualIcons.as_str(),
+                                                    "popovertarget": Id::FileViewerContextMenuVirtualIcons.as_str_postfix(),
+                                                    span { class: static_concat!(Css::ICON, Css::SM, Icons::SANDPIT) }
+                                                    span { "Icon" }
+                                                    span { class: static_concat!(Css::ICON, Css::SM, Icons::CHEVRON_RIGHT, Css::FLOAT_RIGHT) }
+                                                }
+                                                div {
+                                                    id: Id::FileViewerContextMenuVirtualIcons.as_str_postfix(),
+                                                    "anchor": Id::FileViewerContextMenuVirtualIcons.as_str(),
+                                                    class: [Css::HEADER_DROPDOWN_CONTENT, Css::HEADER_DROPDOWN_NESTED, Css::RIGHT].concat(),
+                                                    popover: "auto",
+                                                    div { class: Css::FOLDER_ICONS,
+                                                        for folder_ico in Const::FOLDER_ICONS {
+                                                            img {
+                                                                class: [Css::HEADER_DROPDOWN, either!(folder_ico == selected.icon, Css::SELECTED, "")]
+                                                                    .concat(),
+                                                                src: format!("{}#{}", file_theme.as_file_theme(), folder_ico),
+                                                                onclick: move |_| async move { change_icon(folder_ico, id).await },
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
                                         DialogField {
                                             id: &Id::FileViewerDialog,
@@ -311,7 +362,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                         div { class: [Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE, Css::GAP_S].concat(),
                                                             img {
                                                                 class: Css::MD,
-                                                                src: format!("{}{}", file_theme.as_file_theme(), child.icon),
+                                                                src: format!("{}#{}", file_theme.as_file_theme(), child.icon),
                                                             }
                                                             span { "{child.file_name}" }
                                                         }

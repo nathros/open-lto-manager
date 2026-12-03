@@ -24,6 +24,7 @@ pub enum Id {
 
     FileViewerSettingsAnchorVirtual,
     FileViewerContextMenuVirtual,
+    FileViewerContextMenuVirtualIcons,
     FileViewerDialog,
     FileViewerSettingsAnchorPhysical,
     FileViewerContextMenuPhysical,
@@ -61,6 +62,7 @@ impl Id {
 
             Id::FileViewerSettingsAnchorVirtual => "fv-v-set",
             Id::FileViewerContextMenuVirtual => "fv-v-con",
+            Id::FileViewerContextMenuVirtualIcons => "fv-v-ico",
             Id::FileViewerDialog => "fv-v-dia",
             Id::FileViewerSettingsAnchorPhysical => "fv-p-set",
             Id::FileViewerContextMenuPhysical => "fv-p-con",
@@ -107,6 +109,9 @@ impl Id {
             }
             Id::FileViewerContextMenuVirtual => {
                 static_concat!(Id::FileViewerContextMenuVirtual.as_str(), POSTFIX)
+            }
+            Id::FileViewerContextMenuVirtualIcons => {
+                static_concat!(Id::FileViewerContextMenuVirtualIcons.as_str(), POSTFIX)
             }
             Id::FileViewerDialog => static_concat!(Id::FileViewerDialog.as_str(), POSTFIX),
             Id::FileViewerSettingsAnchorPhysical => {

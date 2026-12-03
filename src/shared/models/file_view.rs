@@ -34,10 +34,11 @@ impl FileView {
     }
 
     pub fn selected(&self) -> Option<&FileViewInfo> {
-        if let Some(selected) = self.children.iter().find(|f| f.is_selected) {
-            return Some(selected);
-        }
-        None
+        self.children.iter().find(|f| f.is_selected)
+    }
+
+    pub fn selected_mut(&mut self) -> Option<&mut FileViewInfo> {
+        self.children.iter_mut().find(|f| f.is_selected)
     }
 }
 
@@ -73,14 +74,17 @@ impl FileViewInfo {
     }
 
     #[cfg(feature = "server")]
-    pub fn default_dir_icon() -> String {
-        "#folder".to_string()
+    pub const fn default_dir_icon() -> &'static str {
+        use crate::shared::r#const::Const;
+        Const::FOLDER_ICONS
+            .first()
+            .expect("Folder icons list not populated")
     }
 
     #[cfg(feature = "server")]
     fn dir_icon(icon: String) -> String {
         if icon.is_empty() {
-            Self::default_dir_icon() // Default for dir
+            Self::default_dir_icon().to_string() // Default for dir
         } else {
             icon
         }
@@ -89,15 +93,11 @@ impl FileViewInfo {
     #[cfg(feature = "server")]
     fn file_icon(file_name: &String) -> String {
         use std::path::Path;
-        [
-            "#", // Anchor for sprite
-            &Path::new(&file_name)
-                .extension()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .to_lowercase(),
-        ]
-        .concat()
+        Path::new(&file_name)
+            .extension()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_lowercase()
     }
 
     #[cfg(feature = "server")]
@@ -112,7 +112,7 @@ impl FileViewInfo {
     #[cfg(feature = "server")]
     pub fn get_icon_default(is_dir: bool, file_name: &String) -> String {
         if is_dir {
-            Self::default_dir_icon()
+            Self::default_dir_icon().to_string()
         } else {
             Self::file_icon(file_name)
         }
@@ -121,7 +121,7 @@ impl FileViewInfo {
 
 #[cfg(test)]
 mod tests {
-    use crate::shared::models::file_view::FileViewInfo;
+    use crate::shared::models::file_view::{FileView, FileViewInfo};
 
     #[test]
     fn check_pretty_size() {
@@ -143,5 +143,32 @@ mod tests {
         test_data.iter().for_each(|(size, str)| {
             assert_eq!(FileViewInfo::pretty_size(*size), str.to_string());
         });
+    }
+
+    #[test]
+    fn default_folder_icon() {
+        // As defined in sprite: external/files.json and assets/files-${theme}.svg
+        assert_eq!(FileViewInfo::default_dir_icon(), "folder");
+    }
+
+    #[test]
+    fn selected_item() {
+        let mut file_view = FileView {
+            current_dir: None,
+            children: (0..8)
+                .map(|i| FileViewInfo {
+                    id: i,
+                    is_selected: false,
+                    is_dir: false,
+                    file_name: format!("File {}", i),
+                    file_size: i * 3,
+                    ..Default::default()
+                })
+                .collect(),
+        };
+        assert_eq!(file_view.selected(), None);
+
+        file_view.children.get_mut(3).unwrap().is_selected = true;
+        assert!(file_view.selected().is_some());
     }
 }

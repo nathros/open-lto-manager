@@ -21,4 +21,20 @@ impl Const {
 
     pub const FILENAME_DISALLOW: &str = "/\0"; // Characters to disallow in filename, / and newline
     pub const FILENAME_MAX_LEN: usize = 255; // Max filename len
+
+    // As defined in external/files.json and assets/files-${theme}.svg
+    pub const FOLDER_ICONS: [&str; 12] = [
+        "folder",
+        "folder-black",
+        "folder-brown",
+        "folder-cyan",
+        "folder-green",
+        "folder-grey",
+        "folder-magenta",
+        "folder-orange",
+        "folder-red",
+        "folder-violet",
+        "folder-yellow",
+        "folder-root",
+    ];
 }

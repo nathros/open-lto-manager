@@ -5,6 +5,8 @@
 	cursor: pointer;
 	user-select: none;
 	width: stretch;
+	border: unset;
+	background-color: unset;
 }
 .icon-list-item:has(+ .header-dropdown-content:popover-open) > .icon,
 .icon-list-item.selected > .icon {

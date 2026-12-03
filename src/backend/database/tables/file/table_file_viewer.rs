@@ -1,6 +1,6 @@
 use chrono::Local;
 use rusqlite::{Connection, params};
-use tracing::{error, info, warn};
+use tracing::info;
 
 use crate::{
     backend::database::{
@@ -300,6 +300,24 @@ impl TableFile<FileView> {
                     id = ?3 AND
                     parent_id is not(NULL)",
             params![name, user_id, id],
+        )? > 0)
+    }
+
+    pub fn change_dir_icon(
+        db: &Connection,
+        user_id: i64,
+        icon: String,
+        id: i64,
+    ) -> Result<bool, rusqlite::Error> {
+        // NULL file_path_virt to change dir only except root) and check user owns this file
+        Ok(db.execute(
+            "UPDATE file SET
+                    icon = ?1
+                WHERE
+                    user_id = ?2 AND
+                    id = ?3 AND
+                    file_path_virt is not(NULL)",
+            params![icon, user_id, id],
         )? > 0)
     }
 

@@ -56,7 +56,7 @@
 	font-size: large;
 	font-weight: bold;
 	text-align: center;
-	background-color: #ddd;
+	background-color: #ddd !important;
 }
 .header-user:hover {
 	cursor: default;
@@ -89,9 +89,14 @@
 	position-area: top span-left;
 }
 .header-dropdown-content.nested /* impl Css::HEADER_DROPDOWN_NESTED */ {
-	right: calc(anchor(left) + 2px);
-	top: calc(anchor(top) - var(--padding-s, rem) - 1px);
-	animation: float-down 250ms ease forwards;
+	position-area: x-start span-bottom;
+	margin-top: calc(var(--padding-s, rem) * -1 - 1px);
+	margin-right: 2px;
+}
+.header-dropdown-content.nested.right /* impl Css::RIGHT */ {
+	position-area: x-end span-bottom;
+	position-try-fallbacks: flip-inline;
+	margin-left: 2px;
 }
 .float-right /* impl Css::FLOAT_RIGHT */ {
 	margin-left: auto;

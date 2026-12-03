@@ -6,3 +6,15 @@
 	position-area: bottom span-right;
 	z-index: 10;
 }
+.folder-icons /* impl Css::FOLDER_ICONS */ {
+	display: grid;
+	grid-template-columns: auto auto auto auto;
+	gap: var(--padding-x);
+	padding-left: var(--padding-s);
+	padding-right: var(--padding-s);
+}
+.folder-icons > img {
+	width: 3rem;
+	height: 3rem;
+	box-shadow: none;
+}

@@ -56,6 +56,18 @@ pub async fn fv_virtual_delete(id: i64) -> Result<bool> {
     })
 }
 
+#[post("/api/fv/virtual/icon", user_id: crate::backend::auth::UserIdSession)]
+pub async fn fv_virtual_icon(icon: String, id: i64) -> Result<bool> {
+    use crate::backend::database::{db::DB, tables::file::table_file::TableFile};
+
+    DB.with(|db: &std::sync::LazyLock<rusqlite::Connection>| {
+        match TableFile::<FileView>::change_dir_icon(db, user_id.0, icon, id) {
+            Ok(added) => Ok(added),
+            Err(e) => Err(e)?,
+        }
+    })
+}
+
 #[post("/api/fv/physical/explore")]
 pub async fn fv_physical_files_in_dir(mut path: String) -> Result<FileView> {
     use std::{
@@ -127,7 +139,7 @@ pub async fn fv_physical_files_in_dir(mut path: String) -> Result<FileView> {
             file_size_pretty: "".to_string(),
             created: Local::now(),
             modified: Local::now(),
-            icon: FileViewInfo::default_dir_icon(),
+            icon: FileViewInfo::default_dir_icon().to_string(),
         }),
         children,
     };
