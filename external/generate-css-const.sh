@@ -26,9 +26,13 @@ function process_css_file() {
 			CLASS=${CLASS%:*} # Remove after :
 			CLASS=${CLASS%,*} # Remove after ,
 			CLASS=${CLASS#*#} # Remove after #
-			CLASS=${CLASS#*.} # Remove after .
-			CLASS=${CLASS#*.} # Remove after .
-			CLASS=${CLASS#*.} # Remove after .
+			while true; do
+				if [[ $CLASS == *"."* ]]; then
+					CLASS=${CLASS#*.} # Remove after .
+				else
+					break
+				fi
+			done
 			CLASS="${CLASS} " # Add space at end
 			if [[ $CSS_LINE == *"["*"]"* ]]; then
 				local ACTION=$(echo $CSS_LINE | cut -d "[" -f2 | cut -d "]" -f1)

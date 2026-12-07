@@ -76,9 +76,7 @@ impl FileViewInfo {
     #[cfg(feature = "server")]
     pub const fn default_dir_icon() -> &'static str {
         use crate::shared::r#const::Const;
-        Const::FOLDER_ICONS
-            .first()
-            .expect("Folder icons list not populated")
+        Const::FOLDER_DEFAULT
     }
 
     #[cfg(feature = "server")]

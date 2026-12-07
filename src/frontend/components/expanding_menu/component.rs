@@ -4,11 +4,9 @@ use crate::{
     either,
     frontend::{
         assets::LOGO_ASSET,
+        components::expanding_menu::expanding_menu_item::ExpandingMenuItem,
         css::Css,
-        elements::{
-            input::{Input, InputType},
-            menu_item::MenuItem,
-        },
+        elements::input::{Input, InputType},
         icons::Icons,
         js::js_system_canvas,
         utils::function::fn_link_follow,
@@ -16,10 +14,10 @@ use crate::{
     static_concat,
 };
 
-use super::menu_config::MenuConfig;
+use super::menu_config::ExpandingMenuConfig;
 
 #[component]
-pub fn Menu(config: Signal<MenuConfig>, current_route: String) -> Element {
+pub fn ExpandingMenu(config: Signal<ExpandingMenuConfig>, current_route: String) -> Element {
     let mut filter: Signal<String> = use_signal(|| "".to_string());
 
     rsx! {
@@ -42,7 +40,7 @@ pub fn Menu(config: Signal<MenuConfig>, current_route: String) -> Element {
                     for (g_index , group) in c.groups.iter().enumerate() {
                         if let single_item = group.items.len() == 1 {
                             if !single_item {
-                                MenuItem {
+                                ExpandingMenuItem {
                                     onclick: move |_evt: MouseEvent| {
                                         config.write().toggle_group(g_index);
                                     },
@@ -62,7 +60,7 @@ pub fn Menu(config: Signal<MenuConfig>, current_route: String) -> Element {
                                 ),
                                 for item in group.items.iter() {
                                     if let link = item.link.clone() {
-                                        MenuItem {
+                                        ExpandingMenuItem {
                                             onclick: move |evt: MouseEvent| {
                                                 evt.stop_propagation();
                                                 fn_link_follow(link.clone());
@@ -81,7 +79,7 @@ pub fn Menu(config: Signal<MenuConfig>, current_route: String) -> Element {
                         for group in c.groups.iter() {
                             for item in group.items.iter() {
                                 if let link = item.link.clone() && item.label.to_lowercase().contains(&filter()) {
-                                    MenuItem {
+                                    ExpandingMenuItem {
                                         onclick: move |evt: MouseEvent| {
                                             evt.stop_propagation();
                                             fn_link_follow(link.clone());

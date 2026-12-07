@@ -1,6 +1,8 @@
 use chrono::{DateTime, Local};
 use dioxus::fullstack::serde::{Deserialize, Serialize};
 
+use crate::shared::r#const::Const;
+
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct RecordFile {
     pub id: i64,
@@ -33,7 +35,7 @@ impl RecordFile {
             created: Local::now(),
             modified: Local::now(),
             hash: "".to_string(),
-            icon: "folder-root".to_string(),
+            icon: Const::FOLDER_ROOT.to_string(),
         }
     }
 }

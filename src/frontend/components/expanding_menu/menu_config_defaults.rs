@@ -3,19 +3,19 @@ use crate::{
     route::Route,
 };
 
-use super::menu_config::{MenuConfig, MenuGroup, MenuItemConfig};
+use super::menu_config::{ExpandingMenuConfig, ExpandingMenuItemConfig, MenuGroup};
 
-impl MenuConfig {
-    pub fn default_aside(current_route: &String) -> MenuConfig {
+impl ExpandingMenuConfig {
+    pub fn default_aside(current_route: &String) -> ExpandingMenuConfig {
         // FIXME swap between library and jobs, icon wobble when only 1 child item in both
-        MenuConfig {
+        ExpandingMenuConfig {
             enable_search: true,
             groups: vec![
                 MenuGroup::new(
                     current_route,
                     "".to_string(),
                     "".to_string(),
-                    vec![MenuItemConfig {
+                    vec![ExpandingMenuItemConfig {
                         icon: Icons::DASHBOARD.into(),
                         label: "Dashboard".to_string(),
                         link: Route::Dashboard {}.to_string(),
@@ -26,17 +26,17 @@ impl MenuConfig {
                     Css::ICON_TAPE.into(),
                     "Library".to_string(),
                     vec![
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "View".to_string(),
                             link: Route::ViewLibrary {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Add Tape".to_string(),
                             link: Route::Tape { id: (0) }.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Generate LTO Label".to_string(),
                             link: Route::GenLabel {}.to_string(),
@@ -48,12 +48,12 @@ impl MenuConfig {
                     Icons::LIST.into(),
                     "Jobs".to_string(),
                     vec![
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Add Job".to_string(),
                             link: Route::AddJob {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Add Job2".to_string(),
                             link: Route::AddJob2 {}.to_string(),
@@ -65,22 +65,22 @@ impl MenuConfig {
                     Icons::WARNING.into(),
                     "System".to_string(),
                     vec![
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Show devices".to_string(),
                             link: Route::ShowDevices {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Login sessions".to_string(),
                             link: Route::Sessions {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Diagnostics".to_string(),
                             link: Route::Diagnostics {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "About".to_string(),
                             link: Route::About {}.to_string(),
@@ -93,47 +93,47 @@ impl MenuConfig {
                     Icons::BUG.into(),
                     "Debug".to_string(),
                     vec![
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Test".to_string(),
                             link: Route::Test {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Show".to_string(),
                             link: Route::Show {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Dev".to_string(),
                             link: Route::ShowDev {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "User".to_string(),
                             link: Route::DBUser {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Type".to_string(),
                             link: Route::DBType {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Tape".to_string(),
                             link: Route::DBTape {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "File".to_string(),
                             link: Route::DBFile {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Job".to_string(),
                             link: Route::DBJob {}.to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Job Metadata".to_string(),
                             link: Route::DBJobMetaData {}.to_string(),
@@ -146,7 +146,7 @@ impl MenuConfig {
                     Icons::SANDPIT.into(),
                     "Sandpit".to_string(),
                     vec![
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Index".to_string(),
                             link: Route::Sandpit {
@@ -154,7 +154,7 @@ impl MenuConfig {
                             }
                             .to_string(),
                         },
-                        MenuItemConfig {
+                        ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "Showcase".to_string(),
                             link: Route::Sandpit {

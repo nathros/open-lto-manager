@@ -1,7 +1,10 @@
 use dioxus::prelude::*;
 
 use crate::{
-    frontend::{css::Css, elements::menu_item::MenuItem, icons::Icons, utils::function::fn_link},
+    frontend::{
+        components::expanding_menu::expanding_menu_item::ExpandingMenuItem, css::Css, icons::Icons,
+        utils::function::fn_link,
+    },
     route::Route,
     static_concat,
 };
@@ -13,15 +16,15 @@ pub fn SandpitMenuItem() -> Element {
             section {
                 class: static_concat!(Css::FLEX_COL, Css::NO_GAP),
                 style: "width: 20rem",
-                MenuItem { text: "Menu item 1" }
-                MenuItem { text: "Menu item 2 (selected)", selected: true }
-                MenuItem {
+                ExpandingMenuItem { text: "Menu item 1" }
+                ExpandingMenuItem { text: "Menu item 2 (selected)", selected: true }
+                ExpandingMenuItem {
                     text: "Menu item 3 (has child)",
                     children: rsx! {
                         b { "child" }
                     },
                 }
-                MenuItem {
+                ExpandingMenuItem {
                     text: "Menu item 4 (link)",
                     onclick: fn_link(Route::Dashboard {}.to_string()),
                 }
@@ -29,20 +32,20 @@ pub fn SandpitMenuItem() -> Element {
             section {
                 class: static_concat!(Css::FLEX_COL, Css::NO_GAP),
                 style: "width: 20rem",
-                MenuItem { icon: Icons::USER, text: "Menu item 1" }
-                MenuItem {
+                ExpandingMenuItem { icon: Icons::USER, text: "Menu item 1" }
+                ExpandingMenuItem {
                     icon: Icons::LOGOUT,
                     text: "Menu item 2 (selected)",
                     selected: true,
                 }
-                MenuItem {
+                ExpandingMenuItem {
                     icon: Icons::PALETTE,
                     text: "Menu item 3 (has child)",
                     children: rsx! {
                         b { "child" }
                     },
                 }
-                MenuItem {
+                ExpandingMenuItem {
                     icon: Icons::WARNING,
                     text: "Menu item 4 (link)",
                     onclick: fn_link(Route::Dashboard {}.to_string()),

@@ -14,9 +14,9 @@ use crate::{
         },
         collections::message::{Message, MessageDetails},
         components::{
+            expanding_menu::{component::ExpandingMenu, menu_config::ExpandingMenuConfig},
             header::header_icon::HeaderIcon,
             main_body::MainBody,
-            menu::{component::Menu, menu_config::MenuConfig},
         },
         css::Css,
         elements::input::InputType,
@@ -116,10 +116,10 @@ pub fn Header() -> Element {
     let route = use_route::<Route>();
     let route_str = route.to_string();
     let mut last_route_str = use_signal(|| route.to_string());
-    let mut aside_config = use_signal(|| MenuConfig::default_aside(&route_str));
+    let mut aside_config = use_signal(|| ExpandingMenuConfig::default_aside(&route_str));
     if last_route_str() != route_str {
         last_route_str.set(route_str.clone());
-        aside_config.set(MenuConfig::default_aside(&route_str)); // TODO fix Menu is rendered twice on route change
+        aside_config.set(ExpandingMenuConfig::default_aside(&route_str)); // TODO fix Menu is rendered twice on route change
     }
 
     rsx! {
@@ -127,7 +127,7 @@ pub fn Header() -> Element {
             MainBody { user: user.clone(),
                 if current_user().is_some() {
                     aside { class: Css::MAIN_ASIDE,
-                        Menu { config: aside_config, current_route: route_str }
+                        ExpandingMenu { config: aside_config, current_route: route_str }
                     }
                     header { class: Css::MAIN_HEADER,
                         div { class: Css::MAIN_HEADER_LOGO, "{Const::APP_NAME}" }

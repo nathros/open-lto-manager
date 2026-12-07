@@ -31,7 +31,7 @@ pub struct MenuItemProps {
 }
 
 #[component]
-pub fn MenuItem(props: MenuItemProps) -> Element {
+pub fn ExpandingMenuItem(props: MenuItemProps) -> Element {
     rsx! {
         div {
             class: [

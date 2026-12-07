@@ -23,8 +23,10 @@ impl Const {
     pub const FILENAME_MAX_LEN: usize = 255; // Max filename len
 
     // As defined in external/files.json and assets/files-${theme}.svg
+    pub const FOLDER_DEFAULT: &str = "folder";
+    pub const FOLDER_ROOT: &str = "folder-root";
     pub const FOLDER_ICONS: [&str; 12] = [
-        "folder",
+        Const::FOLDER_DEFAULT,
         "folder-black",
         "folder-brown",
         "folder-cyan",
@@ -35,6 +37,6 @@ impl Const {
         "folder-red",
         "folder-violet",
         "folder-yellow",
-        "folder-root",
+        Const::FOLDER_ROOT,
     ];
 }

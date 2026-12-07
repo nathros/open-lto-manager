@@ -2,9 +2,9 @@ use dioxus::prelude::*;
 
 use crate::{
     frontend::{
-        components::menu::{
-            component::Menu,
-            menu_config::{MenuConfig, MenuGroup, MenuItemConfig},
+        components::expanding_menu::{
+            component::ExpandingMenu,
+            menu_config::{ExpandingMenuConfig, ExpandingMenuItemConfig, MenuGroup},
         },
         icons::Icons,
     },
@@ -13,14 +13,14 @@ use crate::{
 
 #[component]
 pub fn SandpitMenu() -> Element {
-    let config = use_signal(|| MenuConfig {
+    let config = use_signal(|| ExpandingMenuConfig {
         enable_search: true,
         groups: vec![
             MenuGroup {
                 icon: Icons::ERROR.into(),
                 label: "label 1".to_string(),
                 open: false,
-                items: vec![MenuItemConfig {
+                items: vec![ExpandingMenuItemConfig {
                     icon: "".to_string(),
                     label: "inner 1.1".to_string(),
                     link: Route::Dashboard {}.to_string(),
@@ -31,12 +31,12 @@ pub fn SandpitMenu() -> Element {
                 label: "label 2".to_string(),
                 open: false,
                 items: vec![
-                    MenuItemConfig {
+                    ExpandingMenuItemConfig {
                         icon: "".to_string(),
                         label: "inner 2.1".to_string(),
                         link: Route::Dashboard {}.to_string(),
                     },
-                    MenuItemConfig {
+                    ExpandingMenuItemConfig {
                         icon: "".to_string(),
                         label: "inner 2.2".to_string(),
                         link: Route::Dashboard {}.to_string(),
@@ -48,7 +48,7 @@ pub fn SandpitMenu() -> Element {
 
     rsx! {
         div { style: "width: 15rem",
-            Menu { config, current_route: "".to_string() }
+            ExpandingMenu { config, current_route: "".to_string() }
         }
     }
 }

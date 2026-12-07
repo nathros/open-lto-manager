@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 #[derive(Props, PartialEq, Clone)]
-pub struct MenuItemConfig {
+pub struct ExpandingMenuItemConfig {
     pub icon: String,
     pub label: String,
     pub link: String,
@@ -13,11 +13,11 @@ pub struct MenuGroup {
     pub icon: String,
     pub label: String,
     pub open: bool,
-    pub items: Vec<MenuItemConfig>,
+    pub items: Vec<ExpandingMenuItemConfig>,
 }
 
 #[derive(Props, PartialEq, Clone)]
-pub struct MenuConfig {
+pub struct ExpandingMenuConfig {
     pub enable_search: bool,
     pub groups: Vec<MenuGroup>,
 }
@@ -27,7 +27,7 @@ impl MenuGroup {
         current_route: &String,
         icon: String,
         label: String,
-        items: Vec<MenuItemConfig>,
+        items: Vec<ExpandingMenuItemConfig>,
     ) -> MenuGroup {
         MenuGroup {
             icon,
@@ -38,7 +38,7 @@ impl MenuGroup {
     }
 }
 
-impl MenuConfig {
+impl ExpandingMenuConfig {
     pub fn toggle_group(&mut self, index: usize) {
         let original = {
             if let Some(group) = self.groups.get(index) {
