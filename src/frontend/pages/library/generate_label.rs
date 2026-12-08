@@ -13,6 +13,7 @@ use crate::{
         elements::{
             button::{Button, FakeButton},
             input::{Input, InputType},
+            menu_item::MenuItem,
             select::Select,
         },
         forms::components::dialog_field::DialogField,
@@ -474,8 +475,8 @@ fn GenLabelInner() -> Element {
                         },
                         top: true,
                         for (index , preset) in presets().iter().enumerate() {
-                            div {
-                                class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
+                            MenuItem {
+                                text: preset.name.clone(),
                                 onclick: move |_evt: Event<MouseData>| async move {
                                     if let Some(found) = presets().get(index) {
                                         options.set(found.options.clone());
@@ -486,9 +487,7 @@ fn GenLabelInner() -> Element {
                                             }
                                         }
                                     }
-
                                 },
-                                span { "{preset.name}" }
                                 span {
                                     class: static_concat!(
                                         Css::ICON, Css::SM, Icons::X_MARK, Css::FLOAT_RIGHT, Css::ICON_LIST_BTN
@@ -507,13 +506,12 @@ fn GenLabelInner() -> Element {
                         if !presets().is_empty() {
                             hr {}
                         }
-                        div {
-                            class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
+                        MenuItem {
+                            text: "Save preset",
+                            icon: Icons::SAVE,
                             onclick: move |_evt: Event<MouseData>| async move {
                                 js_show_modal(Id::GenerateLabelPresetDialog.as_str());
                             },
-                            span { class: static_concat!(Css::ICON, Css::SM, Icons::SAVE) }
-                            span { "Save preset" }
                         }
                     }
                 }

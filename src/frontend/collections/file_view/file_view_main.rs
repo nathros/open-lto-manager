@@ -20,6 +20,7 @@ use crate::{
             button::{Button, FakeButton},
             input::{Input, InputType},
             loading::Loading,
+            menu_item::{MenuItem, MenuItemNested},
         },
         forms::components::dialog_field::DialogField,
         icons::Icons,
@@ -34,7 +35,6 @@ use crate::{
         },
         validator::validators::Validators,
     },
-    static_concat,
 };
 
 #[derive(Clone, PartialEq)]
@@ -231,18 +231,18 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                     },
                                     if props.is_virtual {
                                         ContextMenu { anchor_id: &Id::FileViewerContextMenuVirtual,
-                                            div {
-                                                class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
+                                            MenuItem {
+                                                text: "New Folder",
+                                                icon: Icons::DIR_PLUS,
                                                 onclick: move |_evt: Event<MouseData>| async move {
                                                     dialog_operation.set(DialogOperation::NewDir);
                                                     dialog_input_value.write().clear();
                                                     js_show_modal(Id::FileViewerDialog.as_str());
                                                 },
-                                                span { class: static_concat!(Css::ICON, Css::SM, Icons::DIR_PLUS) }
-                                                span { "New Folder" }
                                             }
-                                            div {
-                                                class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
+                                            MenuItem {
+                                                text: "Rename",
+                                                icon: Icons::EDIT,
                                                 onclick: move |_evt: Event<MouseData>| async move {
                                                     dialog_operation.set(DialogOperation::Rename);
                                                     if let Some(dir) = fetch_dir.value()() &&
@@ -251,11 +251,10 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                         dialog_input_value.set(selected.file_name.clone());
                                                     }
                                                 },
-                                                span { class: static_concat!(Css::ICON, Css::SM, Icons::EDIT) }
-                                                span { "Rename" }
                                             }
-                                            div {
-                                                class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
+                                            MenuItem {
+                                                text: "Delete",
+                                                icon: Icons::X_MARK,
                                                 onclick: move |_evt: Event<MouseData>| async move {
                                                     js_hide_popover(Id::FileViewerContextMenuVirtual.as_str_postfix());
                                                     if let Some(dir) = fetch_dir.value()()
@@ -264,26 +263,13 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                         delete(selected.id).await;
                                                     }
                                                 },
-                                                span { class: static_concat!(Css::ICON, Css::SM, Icons::X_MARK) }
-                                                span { "Delete" }
                                             }
-                                            if let Some(selected) = dir.selected() &&
-                                                selected.is_dir &&
-                                                let id = selected.id {
+                                            if let Some(selected) = dir.selected() && selected.is_dir && let id = selected.id {
                                                 hr {}
-                                                button {
-                                                    class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
-                                                    id: Id::FileViewerContextMenuVirtualIcons.as_str(),
-                                                    "popovertarget": Id::FileViewerContextMenuVirtualIcons.as_str_postfix(),
-                                                    span { class: static_concat!(Css::ICON, Css::SM, Icons::SANDPIT) }
-                                                    span { "Icon" }
-                                                    span { class: static_concat!(Css::ICON, Css::SM, Icons::CHEVRON_RIGHT, Css::FLOAT_RIGHT) }
-                                                }
-                                                div {
-                                                    id: Id::FileViewerContextMenuVirtualIcons.as_str_postfix(),
-                                                    "anchor": Id::FileViewerContextMenuVirtualIcons.as_str(),
-                                                    class: [Css::HEADER_DROPDOWN_CONTENT, Css::HEADER_DROPDOWN_NESTED, Css::RIGHT].concat(),
-                                                    popover: "auto",
+                                                MenuItemNested {
+                                                    anchor_id: &Id::FileViewerContextMenuVirtualIcons,
+                                                    text: "Icon",
+                                                    icon: Icons::SANDPIT,
                                                     div { class: Css::FOLDER_ICONS,
                                                         for folder_ico in Const::FOLDER_ICONS {
                                                             img {
@@ -323,8 +309,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                 });
                                             }),
                                         }
-                                    }
-                                    table {
+                                    } else {
                                         ContextMenu { anchor_id: &Id::FileViewerContextMenuPhysical,
                                             p { "{props.is_virtual}" }
                                             p { "item" }
@@ -480,47 +465,22 @@ fn TopTools(
                         },
                         h4 { style: "padding-left:var(--sm)", "Theme" }
                         hr {}
-                        div {
-                            class: [
-                                Css::ICON_LIST_ITEM,
-                                Css::FLEX_ROW,
-                                Css::FLEX_ALIGN_CENTRE,
-                                either!(file_theme == FileTheme::Breeze, Css::SELECTED, ""),
-                            ]
-                                .concat(),
-                            onclick: move |_evt: Event<MouseData>| async move {
-                                change_theme(FileTheme::Breeze);
-                            },
-                            span { class: static_concat!(Css::ICON, Css::SM, Icons::PALETTE) }
-                            span { "Breeze" }
-                        }
-                        div {
-                            class: [
-                                Css::ICON_LIST_ITEM,
-                                Css::FLEX_ROW,
-                                Css::FLEX_ALIGN_CENTRE,
-                                either!(file_theme == FileTheme::Papirus, Css::SELECTED, ""),
-                            ]
-                                .concat(),
-                            onclick: move |_evt: Event<MouseData>| async move {
-                                change_theme(FileTheme::Papirus);
-                            },
-                            span { class: static_concat!(Css::ICON, Css::SM, Icons::PALETTE) }
-                            span { "Papirus" }
-                        }
-                        div {
-                            class: [
-                                Css::ICON_LIST_ITEM,
-                                Css::FLEX_ROW,
-                                Css::FLEX_ALIGN_CENTRE,
-                                either!(file_theme == FileTheme::Kora, Css::SELECTED, ""),
-                            ]
-                                .concat(),
-                            onclick: move |_evt: Event<MouseData>| async move {
-                                change_theme(FileTheme::Kora);
-                            },
-                            span { class: static_concat!(Css::ICON, Css::SM, Icons::PALETTE) }
-                            span { "Kora" }
+                        if let themes = [
+                            (FileTheme::Breeze, "Breeze"),
+                            (FileTheme::Papirus, "Papirus"),
+                            (FileTheme::Kora, "Kora"),
+                        ]
+                        {
+                            for (theme , text) in themes {
+                                MenuItem {
+                                    text,
+                                    selected: file_theme == theme,
+                                    icon: Icons::PALETTE,
+                                    onclick: move |_evt: Event<MouseData>| async move {
+                                        change_theme(theme);
+                                    },
+                                }
+                            }
                         }
                     }
                 }

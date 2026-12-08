@@ -6,7 +6,6 @@ use crate::backend::api::api_login::api_login_bypass;
 use crate::{
     Route,
     backend::api::{api_login::api_current_user, api_logout::api_logout, api_user::update_user},
-    either,
     frontend::{
         assets::{
             ICONS_ASSET_ICONOIR, ICONS_ASSET_REMIX, ICONS_ASSET_SARGAM_LINE, ICONS_ASSET_TABLER,
@@ -19,7 +18,10 @@ use crate::{
             main_body::MainBody,
         },
         css::Css,
-        elements::input::InputType,
+        elements::{
+            input::InputType,
+            menu_item::{MenuItem, MenuItemLink, MenuItemNested},
+        },
         icons::Icons,
         id::Id,
         js::js_hide_popover,
@@ -139,81 +141,63 @@ pub fn Header() -> Element {
 
                         HeaderIcon { // TODO use DropDown component
                             button_id: Id::HeaderNotificationIcon.as_str(),
-                            menu_id: Id::HeaderNotificationMenu.as_str(),
+                            menu_id: Id::HeaderNotificationIcon.as_str_postfix(),
                             icon: Icons::NOTIFICATION,
-                            div { class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                "..."
-                            }
+                            MenuItem { text: "..." }
                         }
 
                         HeaderIcon {
                             button_id: Id::HeaderInfoIcon.as_str(),
-                            menu_id: Id::HeaderInfoMenu.as_str(),
+                            menu_id: Id::HeaderInfoIcon.as_str_postfix(),
                             icon: Icons::INFO,
-                            div {
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
+                            MenuItem {
+                                text: "Docs",
+                                icon: Icons::BOOK,
                                 onclick: move |_evt: Event<MouseData>| async move {
-                                    js_hide_popover(Id::HeaderInfoMenu.as_str());
+                                    js_hide_popover(Id::HeaderInfoIcon.as_str_postfix());
                                     let _ = document::eval("alert('Not ready yet');").await;
                                 },
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::BOOK) }
-                                span { "Docs" }
                             }
-                            Link {
-                                "target": "_blank",
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                to: Href::GITHUB,
-                                onclick: move |_evt: Event<MouseData>| {
-                                    js_hide_popover(Id::HeaderInfoMenu.as_str());
+                            MenuItemLink {
+                                text: "GitHub",
+                                link: Href::GITHUB,
+                                new_tab: true,
+                                icon_style: format!("mask-image:url({}#github)", LOGO_ASSET),
+                                onclick: move |_evt: Event<MouseData>| async move {
+                                    js_hide_popover(Id::HeaderInfoIcon.as_str_postfix()); // FIXME does not close
                                 },
-                                span {
-                                    style: format!("mask-image:url({}#github)", LOGO_ASSET),
-                                    class: static_concat!(Css::ICON, Css::SM),
-                                }
-                                span { "GitHub" }
                             }
-                            Link {
-                                "target": "_blank",
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                to: Href::GITHUB_REPORT,
+                            MenuItemLink {
+                                text: "Bug report",
+                                link: Href::GITHUB_REPORT,
+                                new_tab: true,
+                                icon: Icons::BUG,
                                 onclick: move |_evt: Event<MouseData>| {
-                                    js_hide_popover(Id::HeaderInfoMenu.as_str());
+                                    js_hide_popover(Id::HeaderInfoIcon.as_str_postfix()); // FIXME
                                 },
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::BUG) }
-                                span { "Bug report" }
                             }
                         }
 
                         HeaderIcon {
                             button_id: Id::HeaderUserIcon.as_str(),
-                            menu_id: Id::HeaderUserMenu.as_str(),
+                            menu_id: Id::HeaderUserIcon.as_str_postfix(),
                             icon: Icons::USER,
                             div { class: static_concat!(Css::ICON_LIST_ITEM, Css::HEADER_USER),
                                 "{user.username}"
                             }
-                            Link {
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                to: Route::DBUser {},
-                                onclick: move |_evt: Event<MouseData>| {
-                                    js_hide_popover(Id::HeaderUserMenu.as_str());
-                                },
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::USER) }
-                                span { "Account" }
-                            }
 
-                            button {
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                id: Id::HeaderAccentIcon.as_str(),
-                                "popovertarget": Id::HeaderAccentMenu.as_str(),
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::PALETTE) }
-                                span { "Accent" }
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::CHEVRON_RIGHT, Css::FLOAT_RIGHT) }
+                            MenuItemLink {
+                                text: "Account",
+                                link: Route::DBUser {}.to_string(),
+                                icon: Icons::USER,
+                                onclick: move |_evt: Event<MouseData>| {
+                                    js_hide_popover(Id::HeaderUserIcon.as_str_postfix()); // FIXME
+                                },
                             }
-                            div {
-                                id: Id::HeaderAccentMenu.as_str(),
-                                "anchor": Id::HeaderAccentIcon.as_str(),
-                                class: [Css::HEADER_DROPDOWN_CONTENT, Css::HEADER_DROPDOWN_NESTED].concat(),
-                                popover: "auto",
+                            MenuItemNested {
+                                anchor_id: &Id::HeaderAccentIcon,
+                                text: "Accent",
+                                icon: Icons::PALETTE,
                                 if let colour_options = [
                                     (ACCENT_STANDARD, "Standard"),
                                     (ACCENT_RED, "Red"),
@@ -222,38 +206,21 @@ pub fn Header() -> Element {
                                 ]
                                 {
                                     for (accent , text) in colour_options {
-                                        div {
-                                            class: [
-                                                Css::ICON_LIST_ITEM,
-                                                Css::FLEX_ROW,
-                                                Css::FLEX_ALIGN_CENTRE,
-                                                either!(user.accent_colour == accent, Css::SELECTED, ""),
-                                            ]
-                                                .concat(),
+                                        MenuItem {
+                                            text,
+                                            icon: Css::HEADER_COL,
+                                            icon_style: ["background-color:", accent].concat(),
+                                            selected: user.accent_colour == accent,
                                             onclick: move |_evt: Event<MouseData>| async move {
                                                 change_accent(accent.into()).await;
                                             },
-                                            span {
-                                                style: ["background-color:", accent].concat(),
-                                                class: static_concat!(Css::ICON, Css::SM, Css::HEADER_COL),
-                                            }
-                                            span { "{text}" }
                                         }
                                     }
-                                    label {
-                                        class: [
-                                            Css::ICON_LIST_ITEM,
-                                            Css::FLEX_ROW,
-                                            Css::FLEX_ALIGN_CENTRE,
-                                            either!(
-                                                colour_options.iter().filter(| (accent, _) | user.accent_colour == * accent)
-                                                .count() > 0, "", Css::SELECTED
-                                            ),
-                                        ]
-                                            .concat(),
-                                        r#for: Css::ID_ACCENT_PICKER,
-                                        span { class: static_concat!(Css::ICON, Css::SM, Css::HEADER_COL, Css::RAINBOW) }
-                                        span { "Custom" }
+                                    MenuItem {
+                                        text: "Custom",
+                                        icon: static_concat!(Css::HEADER_COL, Css::RAINBOW),
+                                        selected: colour_options.iter().filter(|(accent, _)| user.accent_colour == *accent).count()
+                                            == 0,
                                         input {
                                             id: Css::ID_ACCENT_PICKER,
                                             r#type: InputType::Colour.to_string(),
@@ -267,19 +234,10 @@ pub fn Header() -> Element {
                                 }
                             }
 
-                            button {
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                id: Id::HeaderIconIcon.as_str(),
-                                "popovertarget": Id::HeaderIconMenu.as_str(),
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::SANDPIT) }
-                                span { "Icons" }
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::CHEVRON_RIGHT, Css::FLOAT_RIGHT) }
-                            }
-                            div {
-                                id: Id::HeaderIconMenu.as_str(),
-                                "anchor": Id::HeaderIconIcon.as_str(),
-                                class: [Css::HEADER_DROPDOWN_CONTENT, Css::HEADER_DROPDOWN_NESTED].concat(),
-                                popover: "auto",
+                            MenuItemNested {
+                                anchor_id: &Id::HeaderIconIcon,
+                                text: "Icons",
+                                icon: Icons::SANDPIT,
                                 for (theme , theme_name , asset) in [
                                     (IconTheme::Tabler, "Tabler", ICONS_ASSET_TABLER),
                                     (IconTheme::Remix, "Remix", ICONS_ASSET_REMIX),
@@ -287,72 +245,48 @@ pub fn Header() -> Element {
                                     (IconTheme::Sargam, "Sargam", ICONS_ASSET_SARGAM_LINE),
                                 ]
                                 {
-                                    div {
-                                        class: [
-                                            Css::ICON_LIST_ITEM,
-                                            Css::FLEX_ROW,
-                                            Css::FLEX_ALIGN_CENTRE,
-                                            either!(user.icon_theme == theme, Css::SELECTED, ""),
-                                        ]
-                                            .concat(),
+                                    MenuItem {
+                                        text: theme_name,
+                                        icon: Css::HEADER_COL,
+                                        icon_style: format!("mask-image:url({}#sandpit)", asset),
+                                        selected: user.icon_theme == theme,
                                         onclick: move |_evt: Event<MouseData>| async move {
                                             change_icon(theme).await;
                                         },
-                                        span {
-                                            style: format!("mask-image:url({}#sandpit)", asset),
-                                            class: static_concat!(Css::ICON, Css::SM, Css::HEADER_COL),
-                                        }
-                                        span { "{theme_name}" }
                                     }
                                 }
                             }
 
-                            button {
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                id: Id::HeaderThemeIcon.as_str(),
-                                "popovertarget": Id::HeaderThemeMenu.as_str(),
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::CONTRAST) }
-                                span { "Theme" }
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::CHEVRON_RIGHT, Css::FLOAT_RIGHT) }
-                            }
-                            div {
-                                id: Id::HeaderThemeMenu.as_str(),
-                                "anchor": Id::HeaderThemeIcon.as_str(),
-                                class: [Css::HEADER_DROPDOWN_CONTENT, Css::HEADER_DROPDOWN_NESTED].concat(),
-                                popover: "auto",
+                            MenuItemNested {
+                                anchor_id: &Id::HeaderThemeIcon,
+                                text: "Theme",
+                                icon: Icons::CONTRAST,
                                 for (colour_mode , colour_name , icon) in [
                                     (ColourMode::System, "System", Icons::SYSTEM),
                                     (ColourMode::Light, "Light", Icons::LIGHT),
                                     (ColourMode::Dark, "Dark", Icons::DARK),
                                 ]
                                 {
-                                    div {
-                                        class: [
-                                            Css::ICON_LIST_ITEM,
-                                            Css::FLEX_ROW,
-                                            Css::FLEX_ALIGN_CENTRE,
-                                            either!(user.system_theme == colour_mode, Css::SELECTED, ""),
-                                        ]
-                                            .concat(),
+                                    MenuItem {
+                                        text: colour_name,
+                                        icon,
+                                        selected: user.system_theme == colour_mode,
                                         onclick: move |_evt: Event<MouseData>| async move {
                                             change_theme(colour_mode).await;
                                         },
-                                        span { class: [Css::ICON, Css::SM, icon].concat() }
-                                        span { "{colour_name}" }
                                     }
                                 }
                             }
 
                             hr {}
 
-                            Link {
-                                class: static_concat!(Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE),
-                                onclick: |_| async {
+                            MenuItemLink {
+                                text: "Log out",
+                                link: Route::LoginUser {}.to_string(),
+                                icon: Icons::LOGOUT,
+                                onclick: move |_evt: Event<MouseData>| async {
                                     let _ = api_logout().await;
                                 },
-                                to: Route::LoginUser {},
-                                span { class: static_concat!(Css::ICON, Css::SM, Icons::LOGOUT) }
-                                span { "Log out" }
                             }
                         }
                     }

@@ -20,7 +20,7 @@ pub struct DialogFieldProps {
     #[props]
     label: &'static str,
 
-    #[props(optional)]
+    #[props(optional, default=use_signal(|| "".to_string()))]
     value: Signal<String>,
 
     #[props]

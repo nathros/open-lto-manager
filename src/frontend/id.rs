@@ -8,17 +8,11 @@ use super::css::Css;
 pub enum Id {
     HeaderBaseAnchor,
     HeaderNotificationIcon,
-    HeaderNotificationMenu,
     HeaderInfoIcon,
-    HeaderInfoMenu,
     HeaderUserIcon,
-    HeaderUserMenu,
     HeaderAccentIcon,
-    HeaderAccentMenu,
     HeaderIconIcon,
-    HeaderIconMenu,
     HeaderThemeIcon,
-    HeaderThemeMenu,
 
     AccentPicker,
 
@@ -46,17 +40,11 @@ impl Id {
         match self {
             Id::HeaderBaseAnchor => Css::HEADER_ANCHOR_BASE,
             Id::HeaderNotificationIcon => "h-not_i",
-            Id::HeaderNotificationMenu => "h-not_m",
             Id::HeaderInfoIcon => "h-info_i",
-            Id::HeaderInfoMenu => "h-info_m",
             Id::HeaderUserIcon => "h-user_i",
-            Id::HeaderUserMenu => "h-user_m",
             Id::HeaderAccentIcon => "h-acc_i",
-            Id::HeaderAccentMenu => "h-acc_m",
             Id::HeaderIconIcon => "h-ico_i",
-            Id::HeaderIconMenu => "h-ico_m",
             Id::HeaderThemeIcon => "h-the_i",
-            Id::HeaderThemeMenu => "h-the_m",
 
             Id::AccentPicker => Css::ID_ACCENT_PICKER,
 
@@ -88,19 +76,11 @@ impl Id {
             Id::HeaderNotificationIcon => {
                 static_concat!(Id::HeaderNotificationIcon.as_str(), POSTFIX)
             }
-            Id::HeaderNotificationMenu => {
-                static_concat!(Id::HeaderNotificationMenu.as_str(), POSTFIX)
-            }
             Id::HeaderInfoIcon => static_concat!(Id::HeaderInfoIcon.as_str(), POSTFIX),
-            Id::HeaderInfoMenu => static_concat!(Id::HeaderInfoMenu.as_str(), POSTFIX),
             Id::HeaderUserIcon => static_concat!(Id::HeaderUserIcon.as_str(), POSTFIX),
-            Id::HeaderUserMenu => static_concat!(Id::HeaderUserMenu.as_str(), POSTFIX),
             Id::HeaderAccentIcon => static_concat!(Id::HeaderAccentIcon.as_str(), POSTFIX),
-            Id::HeaderAccentMenu => static_concat!(Id::HeaderAccentMenu.as_str(), POSTFIX),
             Id::HeaderIconIcon => static_concat!(Id::HeaderIconIcon.as_str(), POSTFIX),
-            Id::HeaderIconMenu => static_concat!(Id::HeaderIconMenu.as_str(), POSTFIX),
             Id::HeaderThemeIcon => static_concat!(Id::HeaderThemeIcon.as_str(), POSTFIX),
-            Id::HeaderThemeMenu => static_concat!(Id::HeaderThemeMenu.as_str(), POSTFIX),
 
             Id::AccentPicker => static_concat!(Id::AccentPicker.as_str(), POSTFIX),
 
