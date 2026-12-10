@@ -9,27 +9,25 @@ use crate::{
 pub fn ColourModeHidden(theme: ColourMode) -> Element {
     rsx! {
         form { style: "display:none",
-            if let type_ = InputType::Radio.to_string() {
-                input {
-                    r#type: type_,
-                    id: Css::COLOUR_SCHEME_LIGHT,
-                    name: Css::COLOUR_SCHEME,
-                    value: "0",
-                    checked: theme == ColourMode::Light,
-                }
-                input {
-                    r#type: type_,
-                    id: Css::COLOUR_SCHEME_DARK,
-                    name: Css::COLOUR_SCHEME,
-                    value: "1",
-                    checked: theme == ColourMode::Dark,
-                }
-                input {
-                    r#type: type_,
-                    name: Css::COLOUR_SCHEME,
-                    value: "auto",
-                    checked: theme == ColourMode::System,
-                }
+            input {
+                r#type: InputType::Radio.to_string(),
+                id: Css::COLOUR_SCHEME_LIGHT,
+                name: Css::COLOUR_SCHEME,
+                value: "0",
+                checked: theme == ColourMode::Light,
+            }
+            input {
+                r#type: InputType::Radio.to_string(),
+                id: Css::COLOUR_SCHEME_DARK,
+                name: Css::COLOUR_SCHEME,
+                value: "1",
+                checked: theme == ColourMode::Dark,
+            }
+            input {
+                r#type: InputType::Radio.to_string(),
+                name: Css::COLOUR_SCHEME,
+                value: "auto",
+                checked: theme == ColourMode::System,
             }
         }
     }

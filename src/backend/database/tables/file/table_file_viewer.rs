@@ -21,7 +21,6 @@ impl RecordFill<FileViewInfo> for TableFile<FileViewInfo> {
         let file_name: String = row.get(offset + 1)?;
         let is_dir = row.get_ref(offset + 2)?.as_bytes_or_null()?.is_some();
 
-        //let is_dir = FileViewInfo::is_dir(&file_name_db);
         Ok(FileViewInfo {
             id: row.get(offset)?,
             is_selected: false,
