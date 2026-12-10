@@ -33,6 +33,11 @@
 			"papirus": "Papirus/48x48/places/folder.svg",
 			"kora": "kora/places/scalable/folder.svg"
 		},
+		"folder-activities": {
+			"breeze": "icons/places/48/folder-activities.svg",
+			"papirus": "Papirus/48x48/places/folder-activities.svg",
+			"kora": "kora/places/scalable/folder-activities.svg"
+		},
 		"folder-black": {
 			"breeze": "icons/places/48/folder-black.svg",
 			"papirus": "Papirus/48x48/places/folder-black.svg",
@@ -43,10 +48,35 @@
 			"papirus": "Papirus/48x48/places/folder-brown.svg",
 			"kora": "kora/places/scalable/folder-brown.svg"
 		},
+		"folder-cloud": {
+			"breeze": "icons/places/48/folder-cloud.svg",
+			"papirus": "Papirus/48x48/places/folder-cloud.svg",
+			"kora": "kora/places/scalable/folder-cloud.svg"
+		},
 		"folder-cyan": {
 			"breeze": "icons/places/48/folder-cyan.svg",
 			"papirus": "Papirus/48x48/places/folder-cyan.svg",
 			"kora": "kora/places/scalable/folder-cyan.svg"
+		},
+		"folder-document": {
+			"breeze": "icons/places/48/folder-documents.svg",
+			"papirus": "Papirus/48x48/places/folder-documents.svg",
+			"kora": "kora/places/scalable/folder-documents.svg"
+		},
+		"folder-download": {
+			"breeze": "icons/places/48/folder-download.svg",
+			"papirus": "Papirus/48x48/places/folder-download.svg",
+			"kora": "kora/places/scalable/folder-download.svg"
+		},
+		"folder-favorite": {
+			"breeze": "icons/places/48/folder-favorites.svg",
+			"papirus": "Papirus/48x48/places/folder-favorites.svg",
+			"kora": "kora/places/scalable/folder-favorites.svg"
+		},
+		"folder-game": {
+			"breeze": "icons/places/48/folder-games.svg",
+			"papirus": "Papirus/48x48/places/folder-games.svg",
+			"kora": "kora/places/scalable/folder-games.svg"
 		},
 		"folder-green": {
 			"breeze": "icons/places/48/folder-green.svg",
@@ -58,15 +88,60 @@
 			"papirus": "Papirus/48x48/places/folder-grey.svg",
 			"kora": "kora/places/scalable/folder-grey.svg"
 		},
+		"folder-html": {
+			"breeze": "icons/places/48/folder-html.svg",
+			"papirus": "Papirus/48x48/places/folder-html.svg",
+			"kora": "kora/places/scalable/folder-html.svg"
+		},
+		"folder-home": {
+			"breeze": "icons/places/48/user-home.svg",
+			"papirus": "Papirus/48x48/places/user-home.svg",
+			"kora": "kora/places/scalable/user-home.svg"
+		},
+		"folder-locked": {
+			"breeze": "icons/places/48/folder-locked.svg",
+			"papirus": "Papirus/48x48/places/folder-locked.svg",
+			"kora": "kora/places/scalable/folder-locked.svg"
+		},
 		"folder-magenta": {
 			"breeze": "icons/places/48/folder-magenta.svg",
 			"papirus": "Papirus/48x48/places/folder-magenta.svg",
 			"kora": "kora/places/scalable/folder-magenta.svg"
 		},
+		"folder-music": {
+			"breeze": "icons/places/48/folder-music.svg",
+			"papirus": "Papirus/48x48/places/folder-music.svg",
+			"kora": "kora/places/scalable/folder-music.svg"
+		},
+		"folder-network": {
+			"breeze": "icons/places/48/folder-network.svg",
+			"papirus": "Papirus/48x48/places/folder-network.svg",
+			"kora": "kora/places/scalable/folder-network.svg"
+		},
 		"folder-orange": {
 			"breeze": "icons/places/48/folder-orange.svg",
 			"papirus": "Papirus/48x48/places/folder-orange.svg",
 			"kora": "kora/places/scalable/folder-orange.svg"
+		},
+		"folder-picture": {
+			"breeze": "icons/places/48/folder-picture.svg",
+			"papirus": "Papirus/48x48/places/folder-picture.svg",
+			"kora": "kora/places/scalable/folder-image.svg"
+		},
+		"folder-script": {
+			"breeze": "icons/places/48/folder-script.svg",
+			"papirus": "Papirus/48x48/places/folder-script.svg",
+			"kora": "kora/places/scalable/folder-script.svg"
+		},
+		"folder-share": {
+			"breeze": "icons/places/48/folder-publicshare.svg",
+			"papirus": "Papirus/48x48/places/folder-publicshare.svg",
+			"kora": "kora/places/scalable/folder-publicshare.svg"
+		},
+		"folder-recent": {
+			"breeze": "icons/places/48/folder-recent.svg",
+			"papirus": "Papirus/48x48/places/folder-recent.svg",
+			"kora": "kora/places/scalable/folder-recent.svg"
 		},
 		"folder-red": {
 			"breeze": "icons/places/48/folder-red.svg",
@@ -77,6 +152,16 @@
 			"breeze": "icons/places/48/folder-root.svg",
 			"papirus": "Papirus/48x48/places/folder-root.svg",
 			"kora": "kora/places/scalable/folder-root.svg"
+		},
+		"folder-unlocked": {
+			"breeze": "icons/places/48/folder-unlocked.svg",
+			"papirus": "Papirus/48x48/places/folder-unlocked.svg",
+			"kora": "kora/places/scalable/folder-unlocked.svg"
+		},
+		"folder-video": {
+			"breeze": "icons/places/48/folder-video.svg",
+			"papirus": "Papirus/48x48/places/folder-video.svg",
+			"kora": "kora/places/scalable/folder-video.svg"
 		},
 		"folder-violet": {
 			"breeze": "icons/places/48/folder-violet.svg",
