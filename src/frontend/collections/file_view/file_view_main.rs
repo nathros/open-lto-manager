@@ -207,6 +207,18 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         Id::FileViewerContextMenuPhysical
     );
 
+    let auxiliary = rsx! {
+        MenuItem {
+            text: "New Folder",
+            icon: Icons::DIR_PLUS,
+            onclick: move |_evt: Event<MouseData>| async move {
+                dialog_operation.set(DialogOperation::NewDir);
+                dialog_input_value.write().clear();
+                js_show_modal(Id::FileViewerDialog.as_str());
+            },
+        }
+    };
+
     rsx! {
         if let file_theme = current_user().unwrap_or_default().file_theme {
             div { class: Css::FILE_VIEWER,
@@ -218,6 +230,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                     change_theme,
                     breadcrumbs,
                     refresh,
+                    auxiliary: auxiliary.clone(),
                 }
                 match &*fetch_dir.read_unchecked() {
                     Some(dir) => {
@@ -231,15 +244,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                     },
                                     if props.is_virtual {
                                         ContextMenu { anchor_id: &Id::FileViewerContextMenuVirtual,
-                                            MenuItem {
-                                                text: "New Folder",
-                                                icon: Icons::DIR_PLUS,
-                                                onclick: move |_evt: Event<MouseData>| async move {
-                                                    dialog_operation.set(DialogOperation::NewDir);
-                                                    dialog_input_value.write().clear();
-                                                    js_show_modal(Id::FileViewerDialog.as_str());
-                                                },
-                                            }
+                                            {auxiliary}
                                             MenuItem {
                                                 text: "Rename",
                                                 icon: Icons::EDIT,
@@ -276,6 +281,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                                 class: [Css::HEADER_DROPDOWN, either!(folder_ico == selected.icon, Css::SELECTED, "")]
                                                                     .concat(),
                                                                 src: format!("{}#{}", file_theme.as_file_theme(), folder_ico),
+                                                                title: folder_ico,
                                                                 onclick: move |_| async move { change_icon(folder_ico, id).await },
                                                             }
                                                         }
@@ -386,6 +392,7 @@ fn TopTools(
     change_theme: Callback<FileTheme>,
     breadcrumbs: Signal<Breadcrumb>,
     refresh: Callback,
+    auxiliary: Element,
 ) -> Element {
     let mut show_edit = use_signal(|| false);
     let mut edit_path = use_signal(|| current_path());
@@ -463,22 +470,29 @@ fn TopTools(
                         anchor: rsx! {
                             FakeButton { icon: Icons::COG }
                         },
-                        h4 { style: "padding-left:var(--sm)", "Theme" }
-                        hr {}
-                        if let themes = [
-                            (FileTheme::Breeze, "Breeze"),
-                            (FileTheme::Papirus, "Papirus"),
-                            (FileTheme::Kora, "Kora"),
-                        ]
-                        {
-                            for (theme , text) in themes {
-                                MenuItem {
-                                    text,
-                                    selected: file_theme == theme,
-                                    icon: Icons::PALETTE,
-                                    onclick: move |_evt: Event<MouseData>| async move {
-                                        change_theme(theme);
-                                    },
+                        if is_virtual {
+                            {auxiliary}
+                            hr {}
+                        }
+                        MenuItemNested {
+                            anchor_id: either!(is_virtual, & Id::FileViewerThemeVirtual, & Id::FileViewerThemePhysical),
+                            text: "Theme",
+                            icon: Icons::CONTRAST,
+                            if let themes = [
+                                (FileTheme::Breeze, "Breeze"),
+                                (FileTheme::Papirus, "Papirus"),
+                                (FileTheme::Kora, "Kora"),
+                            ]
+                            {
+                                for (theme , text) in themes {
+                                    MenuItem {
+                                        text,
+                                        selected: file_theme == theme,
+                                        icon: Icons::PALETTE,
+                                        onclick: move |_evt: Event<MouseData>| async move {
+                                            change_theme(theme);
+                                        },
+                                    }
                                 }
                             }
                         }

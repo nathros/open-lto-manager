@@ -38,4 +38,24 @@ impl RecordFile {
             icon: Const::FOLDER_ROOT.to_string(),
         }
     }
+    pub fn document_dir(root_dir: &RecordFile) -> RecordFile {
+        RecordFile {
+            id: 0,
+            parent_id: root_dir.id,
+            file_name_virt: "Documents".to_string(),
+            file_path_virt: Some("/Documents/".to_string()),
+            icon: Const::FOLDER_DOCUMENT.to_string(),
+            ..root_dir.clone()
+        }
+    }
+    pub fn media_dir(root_dir: &RecordFile) -> RecordFile {
+        RecordFile {
+            id: 0,
+            parent_id: root_dir.id,
+            file_name_virt: "Media".to_string(),
+            file_path_virt: Some("/Media/".to_string()),
+            icon: Const::FOLDER_NETWORK.to_string(),
+            ..root_dir.clone()
+        }
+    }
 }

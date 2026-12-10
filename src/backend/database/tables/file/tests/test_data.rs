@@ -78,36 +78,36 @@ pub fn get_file_test_data_1(tape_id: i64) -> Vec<RecordFile> {
         RecordFile {
             // id: 4
             parent_id: 1,
-            file_name_virt: "Documents".to_string(),
-            file_path_virt: Some("/Documents/".to_string()),
+            file_name_virt: "Files".to_string(),
+            file_path_virt: Some("/Files/".to_string()),
             ..dir.clone()
         },
         RecordFile {
             // id: 5
             parent_id: 4,
             file_name_virt: "txt".to_string(),
-            file_path_virt: Some("/Documents/txt/".to_string()),
+            file_path_virt: Some("/Files/txt/".to_string()),
             ..dir.clone()
         },
         RecordFile {
             // id: 6
             parent_id: 4,
             file_name_virt: "json".to_string(),
-            file_path_virt: Some("/Documents/json/".to_string()),
+            file_path_virt: Some("/Files/json/".to_string()),
             ..dir.clone()
         },
         RecordFile {
             // id: 7
             parent_id: 6,
             file_name_virt: "Batch1".to_string(),
-            file_path_virt: Some("/Documents/json/Batch1/".to_string()),
+            file_path_virt: Some("/Files/json/Batch1/".to_string()),
             ..dir.clone()
         },
         RecordFile {
             // id: 8
             parent_id: 6,
             file_name_virt: "Batch2".to_string(),
-            file_path_virt: Some("/Documents/json/Batch2/".to_string()),
+            file_path_virt: Some("/Files/json/Batch2/".to_string()),
             ..dir.clone()
         },
         // Files
@@ -118,55 +118,55 @@ pub fn get_file_test_data_1(tape_id: i64) -> Vec<RecordFile> {
             ..file.clone()
         },
         RecordFile {
-            parent_id: 5, // /Documents/txt/
+            parent_id: 5, // /Files/txt/
             file_name_virt: "first.txt".to_string(),
             file_size: 100,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 5, // /Documents/txt/
+            parent_id: 5, // /Files/txt/
             file_name_virt: "second.txt".to_string(),
             file_size: 300,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 5, // /Documents/txt/
+            parent_id: 5, // /Files/txt/
             file_name_virt: "third.txt".to_string(),
             file_size: 400,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 5, // /Documents/txt/
+            parent_id: 5, // /Files/txt/
             file_name_virt: "4th.txt".to_string(),
             file_size: 50,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 6, // /Documents/json/
+            parent_id: 6, // /Files/json/
             file_name_virt: "1.json".to_string(),
             file_size: 333,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 6, // /Documents/json/
+            parent_id: 6, // /Files/json/
             file_name_virt: "2.json".to_string(),
             file_size: 333,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 6, // /Documents/json/
+            parent_id: 6, // /Files/json/
             file_name_virt: "3.json".to_string(),
             file_size: 333,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 7, // /Documents/json/Batch1/
+            parent_id: 7, // /Files/json/Batch1/
             file_name_virt: "a.json".to_string(),
             file_size: 333,
             ..file.clone()
         },
         RecordFile {
-            parent_id: 8, // /Documents/json/Batch2/
+            parent_id: 8, // /Files/json/Batch2/
             file_name_virt: "b.json".to_string(),
             file_size: 333,
             ..file.clone()

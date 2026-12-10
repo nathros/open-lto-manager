@@ -128,7 +128,7 @@ impl RecordInsert<RecordUser> for TableUser<RecordUser> {
             ],
         )?;
         let new_user_id = db.last_insert_rowid();
-        TableFile::insert_root_dir(db, new_user_id)?; // Give new user a root dir
+        TableFile::default_dir(db, new_user_id)?; // Give new user a root dir
         Ok(new_user_id)
     }
 }

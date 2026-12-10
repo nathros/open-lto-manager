@@ -25,6 +25,8 @@ impl Const {
     // As defined in external/files.json and assets/files-${theme}.svg
     pub const FOLDER_DEFAULT: &str = "folder";
     pub const FOLDER_ROOT: &str = "folder-root";
+    pub const FOLDER_DOCUMENT: &str = "folder-document";
+    pub const FOLDER_NETWORK: &str = "folder-network";
     pub const FOLDER_ICONS: [&str; 28] = [
         Const::FOLDER_DEFAULT,
         "folder-black",
@@ -39,15 +41,15 @@ impl Const {
         "folder-yellow",
         Const::FOLDER_ROOT,
         "folder-activities",
-        "folder-document",
+        Const::FOLDER_DOCUMENT,
         "folder-download",
-        "folder-favorite",
+        "folder-favourite",
         "folder-game",
         "folder-html",
         "folder-home",
         "folder-locked",
         "folder-music",
-        "folder-network",
+        Const::FOLDER_NETWORK,
         "folder-picture",
         "folder-script",
         "folder-share",

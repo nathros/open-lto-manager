@@ -368,6 +368,7 @@ pub mod tests {
 
     #[test]
     fn new_dir_add_nested() {
+        let start_count = 2;
         let conn = create_test_database();
         tape::table_tape::tests::create_table(&conn);
         let user = any_user(&conn);
@@ -388,8 +389,8 @@ pub mod tests {
                 assert_eq!(root_dir.file_name, user_root_dir.file_name_virt);
             }
             assert!(
-                user_virt_files.children.is_empty(),
-                "Expected no children to root dir for new user"
+                user_virt_files.children.len() == start_count,
+                "Expected 2 default children in root dir for new user"
             );
         }
 
@@ -428,13 +429,17 @@ pub mod tests {
             )
             .unwrap();
             assert!(
-                user_virt_files.children.len() == 1,
+                user_virt_files.children.len() == 1 + start_count,
                 "Expected 1 child to root dir for new user"
             );
 
-            let new_child = user_virt_files.children.first().unwrap();
+            let new_child = user_virt_files
+                .children
+                .iter()
+                .find(|d| d.file_name == dir1)
+                .unwrap();
             assert!(new_child.is_dir);
-            assert_eq!(new_child.file_name, dir1);
+            //assert_eq!(new_child.file_name, dir1);
 
             // Add nested dir of new dir
             {

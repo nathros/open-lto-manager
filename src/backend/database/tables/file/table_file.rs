@@ -251,9 +251,10 @@ impl TableFile<RecordFile> {
         format!("{}/{}/", &original_path[0..(count as usize)], new_name)
     }
 
-    pub fn insert_root_dir(db: &Connection, user_id: i64) -> Result<i64, rusqlite::Error> {
-        let record = RecordFile::root_dir(user_id);
+    pub fn default_dir(db: &Connection, user_id: i64) -> Result<i64, rusqlite::Error> {
+        let mut record = RecordFile::root_dir(user_id);
         db.execute(
+            // Missing parent_id so it will be null
             "INSERT INTO file (
                     user_id,
                     file_name_virt,
@@ -289,7 +290,10 @@ impl TableFile<RecordFile> {
                 record.icon,
             ],
         )?;
-        Ok(db.last_insert_rowid())
+        record.id = db.last_insert_rowid();
+        TableFile::<RecordFile>::insert(db, &RecordFile::document_dir(&record))?;
+        TableFile::<RecordFile>::insert(db, &RecordFile::media_dir(&record))?;
+        Ok(record.id)
     }
 }
 
