@@ -1,6 +1,6 @@
 use crate::{
     backend::generate::lto_label::pdf::page::PDFPageConfig,
-    shared::models::database::label_preset::model_label_preset::LabelOptions,
+    shared::models::database::setting::model_label_preset::LabelOptions,
 };
 
 pub struct SvgLabel {

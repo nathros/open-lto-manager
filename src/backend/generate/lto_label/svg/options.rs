@@ -5,7 +5,7 @@ use std::{
 
 use crate::shared::{
     r#const::Const,
-    models::database::label_preset::model_label_preset::{LabelOptions, LabelTextOrientation},
+    models::database::setting::model_label_preset::{LabelOptions, LabelTextOrientation},
 };
 
 use super::theme::CODE_39_BARCODE_THEMES;
@@ -69,7 +69,7 @@ impl Display for LabelTextOrientation {
 
 #[cfg(test)]
 mod tests {
-    use crate::shared::models::database::label_preset::model_label_preset::LabelOptions;
+    use crate::shared::models::database::setting::model_label_preset::LabelOptions;
 
     #[test]
     fn barcode_padding() {

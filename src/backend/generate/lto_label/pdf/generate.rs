@@ -12,9 +12,7 @@ use usvg::{Options, Tree};
 
 use crate::{
     backend::generate::lto_label::svg::generate::generate_lto_label_svg_pages,
-    shared::models::database::label_preset::model_label_preset::{
-        LabelFont, LabelOptions, PDFPageType,
-    },
+    shared::models::database::setting::model_label_preset::{LabelFont, LabelOptions, PDFPageType},
 };
 
 pub fn generate_lto_label_pdf_options(options: LabelOptions) -> Vec<u8> {

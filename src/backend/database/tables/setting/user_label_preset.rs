@@ -5,9 +5,9 @@ use crate::{
         setting::table_setting::TableSetting,
         table::{RecordInsert, RecordUpdate},
     },
-    shared::models::database::{
-        label_preset::model_label_preset::RecordLabelPreset,
-        setting::{model_setting::SettingsKey, types_setting::SettingEmpty},
+    shared::models::database::setting::{
+        model_label_preset::RecordLabelPreset, model_setting::SettingsKey,
+        types_setting::SettingEmpty,
     },
 };
 
@@ -73,9 +73,7 @@ mod tests {
                 user::table_user::{self},
             },
         },
-        shared::models::database::label_preset::model_label_preset::{
-            LabelOptions, RecordLabelPreset,
-        },
+        shared::models::database::setting::model_label_preset::{LabelOptions, RecordLabelPreset},
     };
 
     #[test]

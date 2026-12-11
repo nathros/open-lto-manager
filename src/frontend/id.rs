@@ -21,6 +21,8 @@ pub enum Id {
     FileViewerContextMenuVirtualIcons,
     FileViewerThemeVirtual,
     FileViewerThemePhysical,
+    FileViewerFavouritesVirtual,
+    FileViewerFavouritesPhysical,
     FileViewerDialog,
     FileViewerSettingsAnchorPhysical,
     FileViewerContextMenuPhysical,
@@ -55,6 +57,8 @@ impl Id {
             Id::FileViewerContextMenuVirtualIcons => "fv-v-ico",
             Id::FileViewerThemeVirtual => "fv-v-th",
             Id::FileViewerThemePhysical => "fv-p-th",
+            Id::FileViewerFavouritesVirtual => "fv-v-fav",
+            Id::FileViewerFavouritesPhysical => "fv-p-fav",
             Id::FileViewerDialog => "fv-v-dia",
             Id::FileViewerSettingsAnchorPhysical => "fv-p-set",
             Id::FileViewerContextMenuPhysical => "fv-p-con",
@@ -102,6 +106,12 @@ impl Id {
             }
             Id::FileViewerThemePhysical => {
                 static_concat!(Id::FileViewerThemePhysical.as_str(), POSTFIX)
+            }
+            Id::FileViewerFavouritesVirtual => {
+                static_concat!(Id::FileViewerFavouritesVirtual.as_str(), POSTFIX)
+            }
+            Id::FileViewerFavouritesPhysical => {
+                static_concat!(Id::FileViewerFavouritesPhysical.as_str(), POSTFIX)
             }
             Id::FileViewerDialog => static_concat!(Id::FileViewerDialog.as_str(), POSTFIX),
             Id::FileViewerSettingsAnchorPhysical => {

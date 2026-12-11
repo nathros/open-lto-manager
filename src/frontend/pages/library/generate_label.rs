@@ -25,7 +25,7 @@ use crate::{
     shared::{
         r#const::Const,
         models::{
-            database::label_preset::model_label_preset::{
+            database::setting::model_label_preset::{
                 LabelCheckDigit, LabelFont, LabelOptions, LabelTextDirection, LabelTextOrientation,
                 LabelTheme, PDFPageType,
             },
@@ -488,10 +488,11 @@ fn GenLabelInner() -> Element {
                                         }
                                     }
                                 },
-                                span {
+                                span { // TODO turn this into element
                                     class: static_concat!(
                                         Css::ICON, Css::SM, Icons::X_MARK, Css::FLOAT_RIGHT, Css::ICON_LIST_BTN
                                     ),
+                                    title: "Delete",
                                     onclick: move |evt: Event<MouseData>| async move {
                                         evt.stop_propagation(); // Stop call parent onclick above
                                         if let Some(found) = presets().get(index)

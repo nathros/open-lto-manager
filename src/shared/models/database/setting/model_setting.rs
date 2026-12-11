@@ -22,6 +22,8 @@ pub enum SettingsKey {
 
     // User settings offset
     UserLabelPreset = 10000,
+    UserFileViewFavVirtual = 11000,
+    UserFileViewFavPhysical = 11001,
 }
 
 impl From<i64> for SettingsKey {
@@ -33,6 +35,12 @@ impl From<i64> for SettingsKey {
 
             // User
             _ if value == SettingsKey::UserLabelPreset as i64 => SettingsKey::UserLabelPreset,
+            _ if value == SettingsKey::UserFileViewFavVirtual as i64 => {
+                SettingsKey::UserFileViewFavVirtual
+            }
+            _ if value == SettingsKey::UserFileViewFavPhysical as i64 => {
+                SettingsKey::UserFileViewFavPhysical
+            }
             _ => SettingsKey::None,
         }
     }

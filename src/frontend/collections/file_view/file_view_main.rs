@@ -9,6 +9,7 @@ use crate::{
             fv_physical_files_in_dir, fv_virtual_delete, fv_virtual_files_in_dir, fv_virtual_icon,
             fv_virtual_new_dir, fv_virtual_rename, fv_working_dir,
         },
+        api_settings_user::{api_add_fv_favourites, api_del_fv_favourites, api_get_fv_favourites},
         api_user::update_user,
     },
     either,
@@ -35,6 +36,7 @@ use crate::{
         },
         validator::validators::Validators,
     },
+    static_concat,
 };
 
 #[derive(Clone, PartialEq)]
@@ -394,6 +396,8 @@ fn TopTools(
     refresh: Callback,
     auxiliary: Element,
 ) -> Element {
+    let mut path_favs = use_loader(move || api_get_fv_favourites(is_virtual))?;
+
     let mut show_edit = use_signal(|| false);
     let mut edit_path = use_signal(|| current_path());
 
@@ -403,6 +407,36 @@ fn TopTools(
             path.push(path::MAIN_SEPARATOR);
         }
         path.to_string()
+    };
+
+    let add_fav = move || async move {
+        match api_add_fv_favourites(current_path(), is_virtual).await {
+            Ok(added) => {
+                if added {
+                    path_favs.restart();
+                } else {
+                    error!("Failed to add fav");
+                }
+            }
+            Err(e) => {
+                error!("Failed to add fav {}", e);
+            }
+        }
+    };
+
+    let del_fav = move |id: i64| async move {
+        match api_del_fv_favourites(id, is_virtual).await {
+            Ok(added) => {
+                if added {
+                    path_favs.restart();
+                } else {
+                    error!("Failed to delete fav");
+                }
+            }
+            Err(e) => {
+                error!("Failed to delete fav {}", e);
+            }
+        }
     };
 
     rsx! {
@@ -470,6 +504,45 @@ fn TopTools(
                         anchor: rsx! {
                             FakeButton { icon: Icons::COG }
                         },
+                        MenuItemNested {
+                            anchor_id: either!(
+                                is_virtual, & Id::FileViewerFavouritesVirtual, & Id::FileViewerFavouritesPhysical
+                            ),
+                            text: "Favourites",
+                            icon: Icons::STAR,
+                            MenuItem {
+                                text: "Add current".to_string(),
+                                icon: Icons::SAVE,
+                                onclick: move |_evt: Event<MouseData>| async move {
+                                    add_fav().await;
+                                },
+                            }
+                            if let fav_paths = path_favs() {
+                                if !fav_paths.is_empty() {
+                                    hr {}
+                                }
+                                for fav_path in fav_paths {
+                                    MenuItem {
+                                        text: fav_path.path.clone(),
+                                        onclick: move |_evt: Event<MouseData>| {
+                                            update_current_path(fav_path.path.clone());
+                                        },
+                                        if let fav_id = fav_path.id {
+                                            span {
+                                                class: static_concat!(
+                                                    Css::ICON, Css::SM, Icons::X_MARK, Css::FLOAT_RIGHT, Css::ICON_LIST_BTN
+                                                ),
+                                                title: "Delete",
+                                                onclick: move |evt: Event<MouseData>| async move {
+                                                    evt.stop_propagation(); // Stop call parent onclick above
+                                                    del_fav(fav_id).await;
+                                                },
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         if is_virtual {
                             {auxiliary}
                             hr {}

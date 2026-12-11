@@ -9,7 +9,7 @@ use crate::{
     shared::{
         r#const::Const,
         error::ErrorStr,
-        models::database::label_preset::model_label_preset::{
+        models::database::setting::model_label_preset::{
             LabelCheckDigit, LabelOptions, LabelTextDirection,
         },
     },
@@ -293,7 +293,7 @@ fn barcode_text(
 pub mod tests {
     use crate::{
         backend::generate::lto_label::svg::generate::generate_lto_label_svg_single,
-        shared::models::database::label_preset::model_label_preset::{
+        shared::models::database::setting::model_label_preset::{
             LabelCheckDigit, LabelOptions, LabelTheme,
         },
     };

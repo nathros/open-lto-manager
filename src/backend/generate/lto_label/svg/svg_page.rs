@@ -43,7 +43,7 @@ mod tests {
                 svg_page::SvgPage,
             },
         },
-        shared::models::database::label_preset::model_label_preset::{LabelOptions, PDFPageType},
+        shared::models::database::setting::model_label_preset::{LabelOptions, PDFPageType},
     };
 
     #[test]

@@ -7,16 +7,13 @@ use dioxus::{
 
 #[cfg(feature = "server")]
 use crate::backend::api::response::ResponseBuilder;
-use crate::shared::models::database::label_preset::model_label_preset::LabelOptions;
+use crate::shared::models::database::setting::model_label_preset::LabelOptions;
 
 #[post("/api/generate/label/lto/svg/b64")]
 pub async fn generate_single_svg_label(mut barcode: String, designation: String) -> Result<String> {
     use base64::prelude::*;
 
-    use crate::{
-        backend::generate::lto_label::svg::generate::generate_lto_label_svg_single,
-        shared::models::database::label_preset::model_label_preset::LabelOptions,
-    };
+    use crate::backend::generate::lto_label::svg::generate::generate_lto_label_svg_single;
 
     barcode = LabelOptions::combine_label(&barcode, &designation);
     let options = LabelOptions::default_preview();

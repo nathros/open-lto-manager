@@ -341,7 +341,7 @@ mod tests {
     };
 
     use crate::shared::models::{
-        database::label_preset::model_label_preset::{
+        database::setting::model_label_preset::{
             LabelCheckDigit, LabelFont, LabelTextDirection, LabelTextOrientation, PDFPageType,
         },
         test::tests::from_generic_keys_test,

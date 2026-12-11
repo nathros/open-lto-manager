@@ -1,6 +1,6 @@
 use std::{collections::HashMap, sync::LazyLock};
 
-use crate::shared::models::database::label_preset::model_label_preset::PDFPageType;
+use crate::shared::models::database::setting::model_label_preset::PDFPageType;
 
 #[derive(Clone)]
 pub struct PDFPageConfig {

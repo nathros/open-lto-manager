@@ -114,6 +114,7 @@ impl TableSetting<SettingEmpty> {
         )
     }
 
+    // For this table always check the user_id
     pub const SELECT_BY_USER_ID_AND_KEY_PRIMARY: &str = //
         "SELECT
             id,
@@ -121,6 +122,15 @@ impl TableSetting<SettingEmpty> {
             value
         FROM setting
         WHERE user_id = ?1 AND key_primary = ?2";
+
+    pub const SELECT_BY_USER_ID_AND_KEY_PRIMARY_ORDER_BY_SECONDARY: &str = //
+        "SELECT
+            id,
+            key_secondary,
+            value
+        FROM setting
+        WHERE user_id = ?1 AND key_primary = ?2
+        ORDER BY key_secondary";
 
     pub const INSERT_NO_NULLS: &str = //
         "INSERT INTO setting (
@@ -136,7 +146,12 @@ impl TableSetting<SettingEmpty> {
             key_primary = ?2,
             key_secondary = ?3,
             value = ?4
-        WHERE id = ?5";
+        WHERE id = ?5 AND user_id = ?1";
+
+    pub const UPDATE_SECONDARY: &str = //
+        "UPDATE setting SET
+            key_secondary = ?1
+        WHERE id = ?2 AND user_id = ?3";
 }
 
 #[cfg(test)]
