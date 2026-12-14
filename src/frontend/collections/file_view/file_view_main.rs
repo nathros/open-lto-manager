@@ -410,16 +410,19 @@ fn TopTools(
     };
 
     let add_fav = move || async move {
-        match api_add_fv_favourites(current_path(), is_virtual).await {
-            Ok(added) => {
-                if added {
-                    path_favs.restart();
-                } else {
-                    error!("Failed to add fav");
+        let new_path = current_path();
+        if path_favs().iter().find(|p| p.path == new_path).is_none() {
+            match api_add_fv_favourites(new_path, is_virtual).await {
+                Ok(added) => {
+                    if added {
+                        path_favs.restart();
+                    } else {
+                        error!("Failed to add fav");
+                    }
                 }
-            }
-            Err(e) => {
-                error!("Failed to add fav {}", e);
+                Err(e) => {
+                    error!("Failed to add fav {}", e);
+                }
             }
         }
     };
