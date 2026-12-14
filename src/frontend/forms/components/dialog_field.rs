@@ -7,6 +7,7 @@ use crate::{
         id::Id,
         js::js_close,
         modules::dialog::Dialog,
+        utils::function::fn_is_enter,
     },
     shared::validator::validator_base::{TValidator, Validator},
     static_concat,
@@ -69,9 +70,7 @@ pub fn DialogField(props: DialogFieldProps) -> Element {
                         input_value.set(evt.value());
                     },
                     onkeydown: move |evt: Event<KeyboardData>| {
-                        if (evt.code() == Code::Enter || evt.code() == Code::NumpadEnter)
-                            && input_error().is_none()
-                        {
+                        if fn_is_enter(&evt) && input_error().is_none() {
                             close_dialog();
                         }
                     },

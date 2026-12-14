@@ -26,13 +26,17 @@ use crate::{
         id::Id,
         js::js_hide_popover,
         level::Level,
+        modules::modal::Modal,
         pages::login::login_user::LoginUser,
     },
     shared::{
         r#const::Const,
         href::Href,
-        models::database::user::model_user::{
-            ACCENT_BLUE, ACCENT_GREEN, ACCENT_RED, ACCENT_STANDARD, ColourMode, IconTheme,
+        models::{
+            context::GlobalContextError,
+            database::user::model_user::{
+                ACCENT_BLUE, ACCENT_GREEN, ACCENT_RED, ACCENT_STANDARD, ColourMode, IconTheme,
+            },
         },
     },
     static_concat,
@@ -74,7 +78,10 @@ fn error_handler(err: ErrorContext) -> Element {
 #[component]
 pub fn Header() -> Element {
     let mut current_user = use_loader(api_current_user)?;
-    use_context_provider(|| current_user);
+    use_context_provider(|| current_user); // Global user state for user
+
+    let error_sig = use_signal(|| "".to_string());
+    let global_error = use_context_provider(|| GlobalContextError(error_sig)); // Global user state for user
 
     #[cfg(all(feature = "auto_login", debug_assertions))]
     {
@@ -127,6 +134,11 @@ pub fn Header() -> Element {
     rsx! {
         if let user = current_user().unwrap_or_default() {
             MainBody { user: user.clone(),
+                Modal {
+                    id: &Id::GlobalError,
+                    level: Level::Error,
+                    message: global_error.0,
+                }
                 if current_user().is_some() {
                     aside { class: Css::MAIN_ASIDE,
                         ExpandingMenu { config: aside_config, current_route: route_str }

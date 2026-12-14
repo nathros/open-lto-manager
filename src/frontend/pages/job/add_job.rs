@@ -56,11 +56,7 @@ pub fn AddJob() -> Element {
     };
 
     rsx! {
-        Modal {
-            id: Id::ModalJob.as_str(),
-            level: Level::Error,
-            message: modal_message,
-        }
+        Modal { id: &Id::ModalJob, level: Level::Error, message: modal_message }
         Tab {
             labels: vec![
                 TabLabel::new("Options", None),

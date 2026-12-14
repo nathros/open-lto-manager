@@ -6,6 +6,7 @@ use super::css::Css;
 
 #[derive(Sequence, PartialEq)]
 pub enum Id {
+    GlobalError,
     HeaderBaseAnchor,
     HeaderNotificationIcon,
     HeaderInfoIcon,
@@ -42,6 +43,7 @@ pub enum Id {
 impl Id {
     pub const fn as_str(&self) -> &str {
         match self {
+            Id::GlobalError => "ge",
             Id::HeaderBaseAnchor => Css::HEADER_ANCHOR_BASE,
             Id::HeaderNotificationIcon => "h-not_i",
             Id::HeaderInfoIcon => "h-info_i",
@@ -80,6 +82,7 @@ impl Id {
     pub const fn as_str_postfix(&self) -> &str {
         const POSTFIX: &str = "_m";
         match self {
+            Id::GlobalError => static_concat!(Id::GlobalError.as_str(), POSTFIX),
             Id::HeaderBaseAnchor => static_concat!(Id::HeaderBaseAnchor.as_str(), POSTFIX),
             Id::HeaderNotificationIcon => {
                 static_concat!(Id::HeaderNotificationIcon.as_str(), POSTFIX)

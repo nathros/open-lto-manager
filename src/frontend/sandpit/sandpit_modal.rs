@@ -20,22 +20,22 @@ pub fn SandpitModal() -> Element {
 
     rsx! {
         Modal {
-            id: Id::ModalSandpitError.as_str(),
+            id: &Id::ModalSandpitError,
             level: Level::Error,
             message: message_error,
         }
         Modal {
-            id: Id::ModalSandpitWarning.as_str(),
+            id: &Id::ModalSandpitWarning,
             level: Level::Warning,
             message: message_warning,
         }
         Modal {
-            id: Id::ModalSandpitInfo.as_str(),
+            id: &Id::ModalSandpitInfo,
             level: Level::Info,
             message: message_info,
         }
         Modal {
-            id: Id::ModalSandpitSuccess.as_str(),
+            id: &Id::ModalSandpitSuccess,
             level: Level::Success,
             message: message_success,
         }

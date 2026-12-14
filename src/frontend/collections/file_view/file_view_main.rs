@@ -27,10 +27,12 @@ use crate::{
         icons::Icons,
         id::Id,
         js::{js_hide_popover, js_show_context_menu, js_show_modal},
+        utils::function::{fn_api_bool_response, fn_is_enter, fn_is_escape},
     },
     shared::{
         r#const::Const,
         models::{
+            context::GlobalContextError,
             database::user::model_user::{FileTheme, RecordUserConfig},
             file_view::FileView,
         },
@@ -58,6 +60,7 @@ pub struct FileViewerProps {
 
 #[component]
 pub fn FileViewer(props: FileViewerProps) -> Element {
+    let global_error = use_context::<GlobalContextError>();
     let mut current_path = use_signal(|| {
         either!(
             props.is_virtual,
@@ -126,73 +129,56 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
     });
 
     let new_dir = move |name: String| async move {
-        match fv_virtual_new_dir(name, current_path()).await {
-            Ok(added) => {
-                if added {
-                    fetch_dir.restart();
-                } else {
-                    error!("Failed to add");
-                }
-            }
-            Err(e) => {
-                error!("Failed to add {}", e);
-            }
-        }
+        fn_api_bool_response(
+            "Create new directory",
+            global_error.0,
+            move || fv_virtual_new_dir(name.clone(), current_path()),
+            move || fetch_dir.restart(),
+        )
+        .await;
     };
 
     let rename = move |name: String| async move {
         if let Some(dir) = fetch_dir()
             && let Some(change) = dir.children.iter().find(|d| d.is_selected)
         {
-            match fv_virtual_rename(name, change.id).await {
-                Ok(added) => {
-                    if added {
-                        fetch_dir.restart();
-                    } else {
-                        error!("Failed to rename");
-                    }
-                }
-                Err(e) => {
-                    error!("Failed to rename {}", e);
-                }
-            }
+            let id = change.id;
+            fn_api_bool_response(
+                "Rename directory",
+                global_error.0,
+                move || fv_virtual_rename(name.clone(), id),
+                move || fetch_dir.restart(),
+            )
+            .await;
         }
     };
 
     let delete = move |id: i64| async move {
-        match fv_virtual_delete(id).await {
-            Ok(added) => {
-                if added {
-                    fetch_dir.restart();
-                } else {
-                    error!("Failed to delete");
-                }
-            }
-            Err(e) => {
-                error!("Failed to delete {}", e);
-            }
-        }
+        fn_api_bool_response(
+            "Delete directory",
+            global_error.0,
+            move || fv_virtual_delete(id),
+            move || fetch_dir.restart(),
+        )
+        .await;
     };
 
     let change_icon = move |icon: &'static str, id: i64| async move {
-        match fv_virtual_icon(icon.to_string(), id).await {
-            Ok(added) => {
-                if added {
-                    fetch_dir.with_mut(|opt_f| {
-                        if let Some(fv) = opt_f
-                            && let Some(selected) = fv.selected_mut()
-                        {
-                            selected.icon = icon.to_string(); // No need to refetch
-                        }
-                    });
-                } else {
-                    error!("Failed to rename");
-                }
-            }
-            Err(e) => {
-                error!("Failed to rename {}", e);
-            }
-        }
+        fn_api_bool_response(
+            "Change directory icon",
+            global_error.0,
+            move || fv_virtual_icon(icon.to_string(), id),
+            move || {
+                fetch_dir.with_mut(|opt_f| {
+                    if let Some(fv) = opt_f
+                        && let Some(selected) = fv.selected_mut()
+                    {
+                        selected.icon = icon.to_string(); // No need to refetch
+                    }
+                })
+            },
+        )
+        .await;
     };
 
     let mut select_item = move |index: usize, force: bool| {
@@ -396,6 +382,7 @@ fn TopTools(
     refresh: Callback,
     auxiliary: Element,
 ) -> Element {
+    let global_error = use_context::<GlobalContextError>();
     let mut path_favs = use_loader(move || api_get_fv_favourites(is_virtual))?;
 
     let mut show_edit = use_signal(|| false);
@@ -412,18 +399,13 @@ fn TopTools(
     let add_fav = move || async move {
         let new_path = current_path();
         if path_favs().iter().find(|p| p.path == new_path).is_none() {
-            match api_add_fv_favourites(new_path, is_virtual).await {
-                Ok(added) => {
-                    if added {
-                        path_favs.restart();
-                    } else {
-                        error!("Failed to add fav");
-                    }
-                }
-                Err(e) => {
-                    error!("Failed to add fav {}", e);
-                }
-            }
+            fn_api_bool_response(
+                "Add new favourite",
+                global_error.0,
+                move || api_add_fv_favourites(new_path.clone(), is_virtual),
+                move || path_favs.restart(),
+            )
+            .await;
         }
     };
 
@@ -459,10 +441,10 @@ fn TopTools(
                                 edit_path.set(evt.value());
                             },
                             onkeydown: move |evt: Event<KeyboardData>| {
-                                if evt.code() == Code::Enter {
+                                if fn_is_enter(&evt) {
                                     update_current_path(edit_path());
                                     show_edit.set(false);
-                                } else if evt.code() == Code::Escape {
+                                } else if fn_is_escape(&evt) {
                                     show_edit.set(false);
                                 }
                             },

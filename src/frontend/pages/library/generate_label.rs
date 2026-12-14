@@ -21,10 +21,12 @@ use crate::{
         id::Id,
         js::{js_download_file, js_show_modal},
         modules::tab::{Tab, TabLabel},
+        utils::function::fn_api_bool_response,
     },
     shared::{
         r#const::Const,
         models::{
+            context::GlobalContextError,
             database::setting::model_label_preset::{
                 LabelCheckDigit, LabelFont, LabelOptions, LabelTextDirection, LabelTextOrientation,
                 LabelTheme, PDFPageType,
@@ -55,6 +57,7 @@ pub fn GenLabel() -> Element {
 
 #[component]
 fn GenLabelInner() -> Element {
+    let global_error = use_context::<GlobalContextError>();
     let mut options = use_signal(|| LabelOptions::default());
     let previews = use_loader(move || generate_label_preview(options()))?;
     let mut presets = use_loader(move || get_user_preset())?;
@@ -117,18 +120,13 @@ fn GenLabelInner() -> Element {
     });
 
     let save_preset = move |value: String, options: LabelOptions| async move {
-        match save_label_preset(value, options).await {
-            Ok(added) => {
-                if added {
-                    presets.restart(); // Refetch
-                } else {
-                    error!("Failed to add"); // TODO add snackbar component to show error to user
-                }
-            }
-            Err(e) => {
-                error!("Failed to add {}", e);
-            }
-        }
+        fn_api_bool_response(
+            "Save preset",
+            global_error.0,
+            move || save_label_preset(value.clone(), options.clone()),
+            move || presets.restart(),
+        )
+        .await;
     };
 
     let label_tab = rsx! {
