@@ -2,7 +2,7 @@ use chrono::{DateTime, Local};
 use dioxus::fullstack::serde::{Deserialize, Serialize};
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{FromSql, FromSqlResult, ValueRef},
 };
 
 use super::model_user::{ColourMode, FileTheme, IconTheme};
@@ -97,8 +97,8 @@ impl From<i64> for HashAlgorithm {
 }
 
 impl ToSql for HashAlgorithm {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok((*self as i64).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 

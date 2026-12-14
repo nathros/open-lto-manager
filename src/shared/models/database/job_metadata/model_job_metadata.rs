@@ -3,7 +3,7 @@ use enum_iterator::Sequence;
 #[cfg(feature = "server")]
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{FromSql, FromSqlResult, ValueRef},
 };
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
@@ -36,8 +36,8 @@ impl From<i64> for JobMetadataKey {
 
 #[cfg(feature = "server")]
 impl ToSql for JobMetadataKey {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok((*self as i64).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 

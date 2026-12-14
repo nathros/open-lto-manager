@@ -3,7 +3,7 @@ use dioxus::fullstack::serde::{Deserialize, Serialize};
 #[cfg(feature = "server")]
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{FromSql, FromSqlResult, ValueRef},
 };
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
@@ -74,8 +74,8 @@ impl From<TapeFormat> for i64 {
 
 #[cfg(feature = "server")]
 impl ToSql for TapeFormat {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(i64::from(*self).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 
@@ -107,8 +107,8 @@ impl From<i64> for EncryptionType {
 
 #[cfg(feature = "server")]
 impl ToSql for EncryptionType {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok((*self as i64).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 
@@ -138,8 +138,8 @@ impl From<i64> for SoftwareEncryptionType {
 
 #[cfg(feature = "server")]
 impl ToSql for SoftwareEncryptionType {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok((*self as i64).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 
@@ -169,8 +169,8 @@ impl From<i64> for HardwareEncryptionType {
 
 #[cfg(feature = "server")]
 impl ToSql for HardwareEncryptionType {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok((*self as i64).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 

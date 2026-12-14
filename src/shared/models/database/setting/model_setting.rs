@@ -2,7 +2,7 @@ use dioxus::fullstack::serde::{Deserialize, Serialize};
 use enum_iterator::Sequence;
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{FromSql, FromSqlResult, ValueRef},
 };
 
 use crate::shared::models::database::setting::types_setting::SettingTableVersion;
@@ -47,8 +47,8 @@ impl From<i64> for SettingsKey {
 }
 
 impl ToSql for SettingsKey {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok((*self as i64).into())
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        assign.assign_int(*self as i64)
     }
 }
 

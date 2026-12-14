@@ -3,7 +3,7 @@ use enum_iterator::Sequence;
 #[cfg(feature = "server")]
 use rusqlite::{
     ToSql,
-    types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef},
+    types::{FromSql, FromSqlError, FromSqlResult, ValueRef},
 };
 use std::fmt;
 
@@ -128,9 +128,9 @@ impl LabelOptions {
 
 #[cfg(feature = "server")]
 impl ToSql for LabelOptions {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
+    fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
         match serde_json::to_string(self) {
-            Ok(o) => Ok(o.into()),
+            Ok(o) => assign.assign_transient_text(o),
             Err(e) => Err(database_generic_error(e.to_string())),
         }
     }
@@ -335,10 +335,7 @@ impl From<i64> for PDFPageType {
 
 #[cfg(test)]
 mod tests {
-    use rusqlite::{
-        ToSql,
-        types::{FromSql, FromSqlResult, ValueRef},
-    };
+    use rusqlite::types::{FromSql, FromSqlResult, ValueRef};
 
     use crate::shared::models::{
         database::setting::model_label_preset::{
@@ -381,7 +378,7 @@ mod tests {
                 text_direction: LabelTextDirection::Reversed,
                 ..Default::default()
             };
-            let json_str = r#"{"text_direction":"Reversed"}"#;
+            let json_str = r#"{"text_direction":"Reversed"}"#; // Test subset or older version
             let val_ref = ValueRef::Text(json_str.as_bytes());
             let options_result: FromSqlResult<LabelOptions> = FromSql::column_result(val_ref);
             //println!("{:?}", options_result);
@@ -392,51 +389,12 @@ mod tests {
 
     #[test]
     fn label_options_sql_serialise() {
-        let reference = LabelOptions {
+        let _reference = LabelOptions {
             theme: LabelTheme::Warm,
             ..Default::default()
         };
-        let sql_result = reference.to_sql();
-        assert!(sql_result.is_ok(), "Serialise failure");
-        let sql_output = sql_result.unwrap();
-
-        let sql_output_string = format!("{:?}", sql_output).replace("\\", "");
-        let expected = r##"
-        Owned(
-            Text("{
-                "start_index":1,
-                "quantity":16,
-                "check_digit":"None",
-                "designation":"",
-                "prefix":"P",
-                "postfix":"S",
-                "theme":"Warm",
-                "font":"SansSerif",
-                "text_direction":"Normal",
-                "text_orientation":"Normal",
-                "stroke_outer":0.035,
-                "radius_outer":0.0,
-                "barcode_scale":1.0,
-                "barcode_height":10.7,
-                "text_box_width":10.0,
-                "text_box_height":5.8,
-                "text_box_stroke":0.035,
-                "text_box_radius":0.0,
-                "text_box_x_offset":0.0,
-                "text_box_y_offset":0.0,
-                "text_box_font_size":5.0,
-                "background_colour":"#FFF",
-                "page":"A4",
-                "page_x_offset":0.0,
-                "page_y_offset":0.0,
-                "page_inner_x_gap":0.0,
-                "page_inner_y_gap":0.0,
-                "include_view_box":false
-            }")
-        )"##
-        .to_string()
-        .replace([' ', '\n'], "");
-
-        assert_eq!(expected, sql_output_string);
+        // reference.to_sql() can no longer be used with rusqlite 0.44.0 or newer
+        // serialise tested in src/backend/database/tables/setting/user_label_preset.rs
+        // as RecordLabelPreset has LabelOptions as a member
     }
 }
