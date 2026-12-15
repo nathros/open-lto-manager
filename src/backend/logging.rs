@@ -24,7 +24,6 @@ pub static LOG_LAYERS: LazyLock<
     >,
 > = LazyLock::new(setup_logging);
 
-#[allow(dead_code)] // FIXME allow user/config to change at runtime
 pub fn change_file_logger_level(level: LevelFilter) -> bool {
     match LOG_LAYERS.as_ref() {
         Ok((log_file_layer, _)) => match log_file_layer.modify(|layer| *layer.filter_mut() = level)
@@ -42,7 +41,6 @@ pub fn change_file_logger_level(level: LevelFilter) -> bool {
     }
 }
 
-#[allow(dead_code)] // FIXME allow user/config to change at runtime
 pub fn change_console_logger_level(level: LevelFilter) -> bool {
     match LOG_LAYERS.as_ref() {
         Ok((_, console)) => match console {

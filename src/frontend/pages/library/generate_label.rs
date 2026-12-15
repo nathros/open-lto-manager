@@ -33,7 +33,10 @@ use crate::{
             },
             select_option::{vec_into, vec_into_enum, vec_into_enum_default},
         },
-        validator::validator_base::{TValidator, Validator},
+        validator::{
+            validator_base::{TValidator, Validator},
+            validators::Validators,
+        },
     },
     static_concat,
 };
@@ -518,10 +521,9 @@ fn GenLabelInner() -> Element {
             DialogField {
                 id: &Id::GenerateLabelPresetDialog,
                 label: "Preset Name",
-                validator: Validator::<String>::create()
-                    .with_not_empty()
-                    .with_max_length(24)
-                    .no_duplicates(presets().iter().map(|f| f.name.clone()).collect()),
+                validator: Validators::lto_label_preset_name(
+                    presets().iter().map(|f| f.name.clone()).collect(),
+                ),
                 on_save: use_callback(move |value: String| {
                     spawn(async move {
                         save_preset(value, options()).await;

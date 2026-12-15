@@ -1,8 +1,11 @@
 use dioxus::prelude::*;
 
-use crate::shared::models::database::setting::{
-    model_file_view_favourite::RecordFileViewFavourite,
-    model_label_preset::{LabelOptions, RecordLabelPreset},
+use crate::shared::{
+    models::database::setting::{
+        model_file_view_favourite::RecordFileViewFavourite,
+        model_label_preset::{LabelOptions, RecordLabelPreset},
+    },
+    validator::validator_base::TValidator,
 };
 
 #[get("/api/label_preset", user_id: crate::backend::auth::UserIdSession)]
@@ -21,10 +24,18 @@ pub async fn get_user_preset() -> Result<Vec<RecordLabelPreset>> {
 
 #[post("/api/label_preset", user_id: crate::backend::auth::UserIdSession)]
 pub async fn save_label_preset(name: String, options: LabelOptions) -> Result<bool> {
-    use crate::backend::{
-        database::db::DB,
-        database::tables::{setting::table_setting::TableSetting, table::RecordInsert},
+    use crate::{
+        backend::database::{
+            db::{DB, database_generic_error},
+            tables::{setting::table_setting::TableSetting, table::RecordInsert},
+        },
+        shared::validator::validators::Validators,
     };
+
+    // Duplicates handled by database unique check
+    if let Some(error) = Validators::lto_label_preset_name(vec![]).validate(&name) {
+        return Err(database_generic_error(error).into());
+    }
 
     DB.with(|db| {
         match TableSetting::<RecordLabelPreset>::insert(

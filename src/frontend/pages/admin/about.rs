@@ -1,7 +1,9 @@
 use dioxus::prelude::*;
 
 use crate::{
-    backend::api::api_init::app_about, frontend::components::card::Card, shared::r#const::Const,
+    backend::api::api_init::app_about,
+    frontend::{components::card::Card, css::Css},
+    shared::r#const::Const,
 };
 
 #[component]
@@ -17,11 +19,25 @@ pub fn About() -> Element {
             p { "Build Type: {about().build_type}" }
             p { "Build Date: {about().build_date}" }
             p { "Tag: {about().tag}" }
+        }
+        br {}
+        hr {}
+        br {}
+        div { class: Css::FLEX_COL,
+            Card {
+                h2 { "Dependencies" }
+            }
             for dep in about().dependencies {
-                hr {}
-                b { "{dep.name}" }
-                p { "Version: {dep.version}" }
-                a { href: "{dep.url}", target: "_blank", "{dep.url}" }
+                Card {
+                    b { "{dep.name}" }
+                    p { "Version: {dep.version}" }
+                    a {
+                        class: Css::LINK,
+                        href: "{dep.url}",
+                        target: "_blank",
+                        "{dep.url}"
+                    }
+                }
             }
         }
     }

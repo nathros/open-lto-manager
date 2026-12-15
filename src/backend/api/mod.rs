@@ -1,3 +1,4 @@
+pub mod api_admin;
 pub mod api_dev;
 pub mod api_devices;
 pub mod api_file;

@@ -7,6 +7,7 @@ var systemCanvas = function () {
 	let speedIncrease = 2; // Frame time decrease amount when object gets bigger.
 	let frameTimeStart = 100; // How long a frame lasts in milliseconds, adjust speed.
 	let frameTimeMin = 20; // Minimum frame time.
+	const fontFace = "Lato";
 
 	let direction = {
 		LEFT: "LEFT",
@@ -81,10 +82,7 @@ var systemCanvas = function () {
 		let cellSize = getCellSize();
 		cellSize = cellSize > 24 ? cellSize : 24;
 		cellSize = cellSize * 1.5 * 1.25;
-		if (
-			xPos > window.innerWidth - cellSize &&
-			yPos - cellSize / 4 < cellSize
-		)
+		if (xPos > window.innerWidth - cellSize && yPos - cellSize / 4 < cellSize)
 			canvas.style.cursor = "pointer";
 		else canvas.style.cursor = "default";
 	}
@@ -96,10 +94,7 @@ var systemCanvas = function () {
 		let cellSize = getCellSize();
 		cellSize = cellSize > 24 ? cellSize : 24;
 		cellSize = cellSize * 1.5 * 1.25;
-		if (
-			xPos > window.innerWidth - cellSize &&
-			yPos - cellSize / 4 < cellSize
-		)
+		if (xPos > window.innerWidth - cellSize && yPos - cellSize / 4 < cellSize)
 			destroySys();
 	}
 
@@ -153,7 +148,7 @@ var systemCanvas = function () {
 		ctx.shadowColor = "white";
 		ctx.shadowBlur = 3;
 		let cellSize = getCellSize();
-		ctx.font = "bold " + cellSize + "px Lucida Sans Unicode";
+		ctx.font = `bold ${cellSize}px ${fontFace}`;
 		let yPos = Math.floor(window.innerHeight / 2);
 
 		let t1 = atob("WW91IGhhdmUgc3R1bWJsZWQgdXBvbi4uLg==");
@@ -182,7 +177,7 @@ var systemCanvas = function () {
 			yPos - cellSize + 5,
 		);
 
-		ctx.font = cellSize + "px Lucida Sans Unicode";
+		ctx.font = `${cellSize}px ${fontFace}`;
 		let t3 = atob("UHJlc3MgW1NwYWNlXSB0byBzdGFydA==");
 		let t3w = ctx.measureText(t3).width;
 		ctx.fillText(
@@ -219,7 +214,7 @@ var systemCanvas = function () {
 		ctx.shadowColor = "white";
 		ctx.shadowBlur = 3;
 		let cellSize = getCellSize();
-		ctx.font = "bold " + cellSize + "px Lucida Sans Unicode";
+		ctx.font = `bold ${cellSize}"px ${fontFace}`;
 		let yPos = Math.floor(window.innerHeight / 2);
 
 		let t2 = atob("R0FNRSBPVkVS");
@@ -236,7 +231,7 @@ var systemCanvas = function () {
 		);
 		ctx.beginPath();
 
-		ctx.font = cellSize + "px Lucida Sans Unicode";
+		ctx.font = `${cellSize}px ${fontFace}`;
 		let t3 = atob("W1NwYWNlXSByZXN0YXJ0LCBbRXNjXSBleGl0");
 		let t3w = ctx.measureText(t3).width;
 		ctx.fillText(
@@ -321,8 +316,7 @@ var systemCanvas = function () {
 	}
 
 	function collision(x, y) {
-		if (x < 0 || x > cellsXNum - 1 || y < 0 || y > cellsYNum - 1)
-			return true; // Edge of area.
+		if (x < 0 || x > cellsXNum - 1 || y < 0 || y > cellsYNum - 1) return true; // Edge of area.
 		let i;
 		for (i = 0; i < sys.length - 1; i++) {
 			// Sys with it self, not last segment as this will move.
@@ -407,9 +401,7 @@ var systemCanvas = function () {
 		let cellSize = getCellSize();
 
 		let xStart = Math.floor((window.innerWidth - cellsXNum * cellSize) / 2);
-		let yStart = Math.floor(
-			(window.innerHeight - cellsYNum * cellSize) / 2,
-		);
+		let yStart = Math.floor((window.innerHeight - cellsYNum * cellSize) / 2);
 
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -423,27 +415,12 @@ var systemCanvas = function () {
 		ctx.save();
 		ctx.shadowColor = "black";
 		ctx.shadowBlur = 20;
-		ctx.fillRect(
-			xStart,
-			yStart,
-			cellsXNum * cellSize,
-			cellsYNum * cellSize,
-		);
-		ctx.clearRect(
-			xStart,
-			yStart,
-			cellsXNum * cellSize,
-			cellsYNum * cellSize,
-		);
+		ctx.fillRect(xStart, yStart, cellsXNum * cellSize, cellsYNum * cellSize);
+		ctx.clearRect(xStart, yStart, cellsXNum * cellSize, cellsYNum * cellSize);
 		ctx.restore();
 		ctx.save();
 		ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-		ctx.fillRect(
-			xStart,
-			yStart,
-			cellsXNum * cellSize,
-			cellsYNum * cellSize,
-		);
+		ctx.fillRect(xStart, yStart, cellsXNum * cellSize, cellsYNum * cellSize);
 		ctx.restore();
 
 		// Draw exit cross
@@ -463,7 +440,7 @@ var systemCanvas = function () {
 		ctx.moveTo(window.innerWidth - edge, edge);
 		ctx.lineTo(window.innerWidth - crossSize, crossSize);
 		ctx.stroke();
-		ctx.font = " " + Math.floor(crossSize / 2.5) + "px Lucida Sans Unicode";
+		ctx.font = `${Math.floor(crossSize / 2.5)}px ${fontFace}`;
 		ctx.fillText(
 			"close",
 			window.innerWidth - crossSize,
@@ -483,12 +460,7 @@ var systemCanvas = function () {
 				if (i == 0) ctx.fillStyle = "blue";
 				else if (i == 1) ctx.fillStyle = "darkblue";
 				else if (i == 2) ctx.fillStyle = "black";
-				drawRoundRect(
-					x + 1,
-					y + 1,
-					cellSize - 1,
-					Math.floor(cellSize / 4),
-				);
+				drawRoundRect(x + 1, y + 1, cellSize - 1, Math.floor(cellSize / 4));
 			}
 
 			// Draw square.
@@ -525,10 +497,7 @@ var systemCanvas = function () {
 		for (i = 0; i <= cellsXNum; i++) {
 			ctx.beginPath();
 			ctx.moveTo(xStart + 0.5 + cellSize * i, yStart);
-			ctx.lineTo(
-				xStart + 0.5 + cellSize * i,
-				window.innerHeight - yStart,
-			);
+			ctx.lineTo(xStart + 0.5 + cellSize * i, window.innerHeight - yStart);
 			ctx.stroke();
 		}
 		ctx.save();
@@ -550,26 +519,10 @@ var systemCanvas = function () {
 			xStart,
 			yStart + cellSize * 4,
 		);
-		ctx.fillText(
-			"HeadX         : " + sys[0].x,
-			xStart,
-			yStart + cellSize * 5,
-		);
-		ctx.fillText(
-			"HeadY         : " + sys[0].y,
-			xStart,
-			yStart + cellSize * 6,
-		);
-		ctx.fillText(
-			"SquareX       : " + square.x,
-			xStart,
-			yStart + cellSize * 7,
-		);
-		ctx.fillText(
-			"SquareY       : " + square.y,
-			xStart,
-			yStart + cellSize * 8,
-		);
+		ctx.fillText("HeadX         : " + sys[0].x, xStart, yStart + cellSize * 5);
+		ctx.fillText("HeadY         : " + sys[0].y, xStart, yStart + cellSize * 6);
+		ctx.fillText("SquareX       : " + square.x, xStart, yStart + cellSize * 7);
+		ctx.fillText("SquareY       : " + square.y, xStart, yStart + cellSize * 8);
 		ctx.restore();
 	}
 };
