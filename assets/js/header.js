@@ -214,7 +214,7 @@ var systemCanvas = function () {
 		ctx.shadowColor = "white";
 		ctx.shadowBlur = 3;
 		let cellSize = getCellSize();
-		ctx.font = `bold ${cellSize}"px ${fontFace}`;
+		ctx.font = `bold ${cellSize}px ${fontFace}`;
 		let yPos = Math.floor(window.innerHeight / 2);
 
 		let t2 = atob("R0FNRSBPVkVS");

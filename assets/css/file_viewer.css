@@ -22,6 +22,12 @@
 	border-radius: var(--radius);
 	outline: var(--border);
 }
+.file-viewer-pair .table-container {
+	max-height: calc(
+		100vh - var(--main-header-height) - (var(--padding-m) * 7) -
+			var(--padding-s) + 1px
+	);
+}
 .breadcrumb > div {
 	width: 100%;
 	display: flex;

@@ -26,7 +26,7 @@ pub struct TabProps {
     #[props(optional, default = false)]
     grow_tabs: bool,
 
-    #[props(extends = button, extends = GlobalAttributes)]
+    #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 }
 

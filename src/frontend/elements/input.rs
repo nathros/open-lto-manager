@@ -157,6 +157,7 @@ pub fn InputBarcode(props: InputProps) -> Element {
                             r#type: props.type_.to_string(),
                             style: props.style,
                             oninput: props.oninput,
+                            value: props.value,
                             ..props.attributes,
                         }
                         div { class: Css::INPUT_MESSAGE,

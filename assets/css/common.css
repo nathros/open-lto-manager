@@ -86,6 +86,10 @@ dialog {
 .gap-s /* impl Css::GAP_S */ {
 	gap: var(--padding-s);
 }
+.fill-screen-container /* impl Css::FILL_SCREEN_CONTAINER */ {
+	width: 100%;
+	height: calc(100vh - var(--main-header-height) - var(--padding-l));
+}
 .icon-list-item:has(+ .header-dropdown-content:popover-open),
 .selected /* impl Css::SELECTED */ {
 	box-shadow: inset 4px 0px 0px 0px var(--colour-accent);

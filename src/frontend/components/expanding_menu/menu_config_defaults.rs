@@ -55,7 +55,7 @@ impl ExpandingMenuConfig {
                         },
                         ExpandingMenuItemConfig {
                             icon: "".to_string(),
-                            label: "Add Job2".to_string(),
+                            label: "New backup job".to_string(),
                             link: Route::AddJob2 {}.to_string(),
                         },
                     ],

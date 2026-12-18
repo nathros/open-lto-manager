@@ -74,11 +74,12 @@ impl Css {
     pub const FLEX_ALIGN_CENTRE: &str = "align-centre "; // Defined in assets/css/common.css line 80
     pub const NO_GAP: &str = "no-gap "; // Defined in assets/css/common.css line 83
     pub const GAP_S: &str = "gap-s "; // Defined in assets/css/common.css line 86
-    pub const SELECTED: &str = "selected "; // Defined in assets/css/common.css line 90
-    pub const BG: &str = "bg "; // Defined in assets/css/common.css line 103
-    pub const COL: &str = "col "; // Defined in assets/css/common.css line 118
-    pub const HOVER: &str = "hover "; // Defined in assets/css/common.css line 133
-    pub const HIDDEN_BUTTON_ANCHOR: &str = "hidden-button-anchor "; // Defined in assets/css/common.css line 137
-    pub const ID_SNA: &str = "sna"; // Defined in assets/css/common.css line 141
-    pub const ID_SAND: &str = "sandpit"; // Defined in assets/css/common.css line 163
+    pub const FILL_SCREEN_CONTAINER: &str = "fill-screen-container "; // Defined in assets/css/common.css line 89
+    pub const SELECTED: &str = "selected "; // Defined in assets/css/common.css line 94
+    pub const BG: &str = "bg "; // Defined in assets/css/common.css line 107
+    pub const COL: &str = "col "; // Defined in assets/css/common.css line 122
+    pub const HOVER: &str = "hover "; // Defined in assets/css/common.css line 137
+    pub const HIDDEN_BUTTON_ANCHOR: &str = "hidden-button-anchor "; // Defined in assets/css/common.css line 141
+    pub const ID_SNA: &str = "sna"; // Defined in assets/css/common.css line 145
+    pub const ID_SAND: &str = "sandpit"; // Defined in assets/css/common.css line 167
 }

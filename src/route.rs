@@ -42,7 +42,7 @@ pub enum Route {
 
     #[route("/jobs/")]
     AddJob {},
-    #[route("/jobs2/")]
+    #[route("/jobs/new/backup")]
     AddJob2 {},
 
     #[route("/admin/sessions")]
