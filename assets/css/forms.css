@@ -28,7 +28,8 @@
 	appearance: base-select; TODO Opera has issue on Windows
 }*/
 input:disabled,
-select:disabled {
+select:disabled,
+textarea:disabled {
 	cursor: not-allowed;
 }
 .select {
@@ -57,36 +58,40 @@ select:disabled {
 	&:has(select) {
 		padding: 0;
 	}
-	&:has(input) {
+	&:has(input, textarea) {
 		cursor: text;
 	}
 	&:hover,
-	&:has(input:hover, select:hover) {
+	&:has(input:hover, select:hover, textarea:hover) {
 		outline: var(--border);
 	}
-	&:has(input.error, select.error) {
+	&:has(input.error, select.error, textarea.error) {
 		border-color: var(--colour-error);
 		animation: shake 0.1s ease-in-out 0s 2;
 	}
-	&:hover:has(input.error, select.error),
-	&:has(input.error:hover, select.error:hover) {
+	&:hover:has(input.error, select.error, textarea.error),
+	&:has(input.error:hover, select.error:hover, textarea.error:hover) {
 		outline-color: var(--colour-error);
 	}
-	&:has(input:focus-within, select:focus-within) {
+	&:has(input:focus-within, select:focus-within, textarea:focus-within) {
 		outline: var(--border);
 		border-color: var(--colour-accent);
 		outline-color: var(--colour-accent);
 	}
-	&:has(input.error:focus-within, select.error:focus-within) {
+	&:has(
+		input.error:focus-within,
+		select.error:focus-within,
+		textarea.error:focus-within
+	) {
 		outline: var(--border);
 		border-color: var(--colour-error);
 		outline-color: var(--colour-error);
 	}
-	&:has(input:disabled, select:disabled) {
+	&:has(input:disabled, select:disabled, textarea:disabled) {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}
-	&:has(input:disabled:hover, select:disabled:hover) {
+	&:has(input:disabled:hover, select:disabled:hover, textarea:disabled:hover) {
 		outline: unset;
 	}
 }

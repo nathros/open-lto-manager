@@ -6,4 +6,5 @@ pub mod link;
 pub mod loading;
 pub mod menu_item;
 pub mod select;
+pub mod text_area;
 pub mod vertical_divider;
