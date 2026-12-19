@@ -21,6 +21,8 @@ impl Const {
 
     pub const FILENAME_DISALLOW: &str = "/\0"; // Characters to disallow in filename, / and newline
     pub const FILENAME_MAX_LEN: usize = 255; // Max filename len
+    pub const TEXT_FIELD_MAX_LEN: usize = 96; // Common max text field len
+    pub const TEXT_AREA_MAX_LEN: usize = 1024; // Common max text area len
 
     // As defined in external/files.json and assets/files-${theme}.svg
     pub const FOLDER_DEFAULT: &str = "folder";

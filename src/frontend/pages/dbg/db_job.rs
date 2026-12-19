@@ -1,7 +1,7 @@
 use dioxus::{fullstack::Loader, prelude::*};
 
 use crate::{
-    backend::api::api_job::{delete_job, list_jobs},
+    backend::api::api_job::{api_delete_job, api_list_jobs},
     frontend::{
         collections::message::{Message, MessageDetails},
         elements::button::Button,
@@ -45,7 +45,7 @@ fn Table(children: Element) -> Element {
 
 #[component]
 fn Inner() -> Element {
-    let mut jobs_list: Loader<Vec<RecordJob>> = use_loader(list_jobs)?;
+    let mut jobs_list: Loader<Vec<RecordJob>> = use_loader(api_list_jobs)?;
     let mut msg: Signal<MessageDetails> = use_signal(|| MessageDetails::default());
 
     rsx! {
@@ -64,7 +64,7 @@ fn Inner() -> Element {
                 td {
                     Button {
                         onclick: move |_evt: MouseEvent| async move {
-                            match delete_job(rec.id).await {
+                            match api_delete_job(rec.id).await {
                                 Ok(_) => {
                                     msg.write().text.clear();
                                     jobs_list.restart();

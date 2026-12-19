@@ -50,13 +50,13 @@ impl ExpandingMenuConfig {
                     vec![
                         ExpandingMenuItemConfig {
                             icon: "".to_string(),
-                            label: "Add Job".to_string(),
-                            link: Route::AddJob {}.to_string(),
+                            label: "View jobs".to_string(),
+                            link: Route::ViewJob {}.to_string(),
                         },
                         ExpandingMenuItemConfig {
                             icon: "".to_string(),
                             label: "New backup job".to_string(),
-                            link: Route::AddJob2 {}.to_string(),
+                            link: Route::AddJob {}.to_string(),
                         },
                     ],
                 ),

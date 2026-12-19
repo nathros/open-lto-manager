@@ -148,7 +148,7 @@ impl RecordFill<RecordJob> for TableJob<RecordJob> {
 }
 
 impl TableJob<RecordJob> {
-    pub fn get_all(db: &Connection) -> Result<Vec<RecordJob>, rusqlite::Error> {
+    pub fn get_all(db: &Connection, user_id: i64) -> Result<Vec<RecordJob>, rusqlite::Error> {
         db.prepare(
             "SELECT
                     id,
@@ -159,10 +159,13 @@ impl TableJob<RecordJob> {
                     start_time,
                     end_time,
                     comment
-                FROM job
+                FROM
+                    job
+                WHERE
+                    user_id = ?1
                 ORDER BY id",
         )?
-        .query_map([], |row| TableJob::fill(row, 0))?
+        .query_map(params![user_id], |row| TableJob::fill(row, 0))?
         .collect::<Result<Vec<RecordJob>, rusqlite::Error>>()
     }
 }

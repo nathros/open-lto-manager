@@ -4,18 +4,18 @@ use dioxus::prelude::*;
 
 use crate::shared::models::database::job::model_job::RecordJob;
 
-#[get("/api/job/all")]
-pub async fn list_jobs() -> Result<Vec<RecordJob>> {
+#[get("/api/job/all",  user_id: crate::backend::auth::UserIdSession)]
+pub async fn api_list_jobs() -> Result<Vec<RecordJob>> {
     use crate::backend::database::{db::DB, tables::job::table_job::TableJob};
 
-    DB.with(|db| match TableJob::get_all(db) {
+    DB.with(|db| match TableJob::get_all(db, user_id.0) {
         Ok(records) => Ok(records),
         Err(e) => Err(e)?,
     })
 }
 
-#[post("/api/job/new_backup")]
-pub async fn new_backup(new_job: RecordJob, files: HashSet<String>) -> Result<bool> {
+#[post("/api/job/new_backup",  user_id: crate::backend::auth::UserIdSession)]
+pub async fn api_new_backup(mut new_job: RecordJob, files: HashSet<String>) -> Result<bool> {
     use crate::{
         backend::database::{
             db::DB,
@@ -29,6 +29,7 @@ pub async fn new_backup(new_job: RecordJob, files: HashSet<String>) -> Result<bo
             JobMetadataKey, RecordJobMetadata,
         },
     };
+    new_job.user_id = user_id.0;
 
     DB.with(|db| {
         let job_id = match TableJob::insert(db, &new_job) {
@@ -63,8 +64,8 @@ pub async fn new_backup(new_job: RecordJob, files: HashSet<String>) -> Result<bo
     })
 }
 
-#[delete("/api/job")]
-pub async fn delete_job(job_id: i64) -> Result<usize> {
+#[delete("/api/job", _user_id: crate::backend::auth::UserIdSession)]
+pub async fn api_delete_job(job_id: i64) -> Result<usize> {
     use crate::backend::database::{
         db::DB,
         tables::{job::table_job::TableJob, table::RecordDelete},
