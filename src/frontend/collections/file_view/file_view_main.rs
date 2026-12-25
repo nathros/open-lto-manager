@@ -1,7 +1,7 @@
 use dioxus::{fullstack::Loader, prelude::*};
 use gloo_timers::callback::Timeout;
 
-use std::path;
+use std::{collections::HashMap, path};
 
 use crate::{
     backend::api::{
@@ -34,7 +34,7 @@ use crate::{
         models::{
             context::GlobalContextError,
             database::user::model_user::{FileTheme, RecordUserConfig},
-            file_view::FileView,
+            file_view::{FileView, FileViewDetails, FileViewInfo},
         },
         validator::validators::Validators,
     },
@@ -54,20 +54,39 @@ pub struct FileViewerProps {
     #[props]
     is_virtual: bool,
 
-    #[props(extends = button, extends = GlobalAttributes)]
+    #[props(optional)]
+    enable_selection: bool,
+
+    #[props(optional)]
+    path: Option<Signal<String>>,
+
+    #[props(optional, default = use_signal(|| HashMap::new()))]
+    selected: ReadSignal<HashMap<String, Vec<FileViewInfo>>>,
+
+    #[props(optional)]
+    add_file: Callback<FileViewInfo>,
+
+    #[props(optional)]
+    remove_file: Callback<FileViewInfo>,
+
+    #[props(extends = GlobalAttributes)]
     attributes: Vec<Attribute>,
 }
 
 #[component]
 pub fn FileViewer(props: FileViewerProps) -> Element {
     let global_error = use_context::<GlobalContextError>();
-    let mut current_path = use_signal(|| {
-        either!(
-            props.is_virtual,
-            path::MAIN_SEPARATOR.to_string(),
-            "".to_string()
-        )
-    });
+    let mut current_path = match props.path {
+        Some(p) => p,
+        None => use_signal(|| {
+            either!(
+                props.is_virtual,
+                path::MAIN_SEPARATOR.to_string(),
+                "".to_string()
+            )
+        }),
+    };
+    let current_selected = props.selected;
     let mut dialog_input_value = use_signal(|| "".to_string());
     let mut dialog_operation = use_signal(|| DialogOperation::None);
 
@@ -102,18 +121,53 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         breadcrumbs.write().update(new_path, path::MAIN_SEPARATOR);
     });
 
-    let mut fetch_dir: Resource<FileView> = use_resource(move || async move {
-        if props.is_virtual {
-            fv_virtual_files_in_dir(current_path())
-                .await
-                .unwrap_or_default()
-        } else {
-            if current_path().is_empty() {
-                update_current_path(fv_working_dir().await.unwrap_or_default());
+    let combine_dir_and_selected_virtual = move |file_view: &mut FileView, fetch_path: String| {
+        if let Some(this_dir) = current_selected.cloned().get(&fetch_path) {
+            for selected_child in this_dir {
+                file_view.children.push(selected_child.clone());
             }
-            fv_physical_files_in_dir(current_path()) // TODO this is called twice on first load
+        }
+    };
+
+    let combine_dir_and_selected_physical = move |file_view: &mut FileView, fetch_path: String| {
+        file_view
+            .children
+            .iter_mut()
+            .for_each(|child| child.details = None); // Reset
+
+        let cs = current_selected.cloned();
+        let empty_vec = vec![];
+        let this_dir = cs.get(&fetch_path).unwrap_or(&empty_vec);
+
+        this_dir.iter().for_each(|selected_child| {
+            if let Some(update) = file_view
+                .children
+                .iter_mut()
+                .find(|f| f.file_name == selected_child.file_name)
+            {
+                update.details = selected_child.details.clone();
+            }
+        });
+    };
+
+    let mut fetch_dir: Resource<FileView> = use_resource(move || async move {
+        let mut fetch_path = current_path();
+        if props.is_virtual {
+            let mut result = fv_virtual_files_in_dir(fetch_path.clone())
                 .await
-                .unwrap_or_default()
+                .unwrap_or_default();
+            combine_dir_and_selected_virtual(&mut result, fetch_path);
+            result
+        } else {
+            if fetch_path.is_empty() {
+                fetch_path = fv_working_dir().await.unwrap_or_default();
+                update_current_path(fetch_path.clone());
+            }
+            let mut result = fv_physical_files_in_dir(fetch_path.clone()) // TODO this is called twice on first load
+                .await
+                .unwrap_or_default();
+            combine_dir_and_selected_physical(&mut result, fetch_path);
+            result
         }
     });
 
@@ -128,7 +182,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         .forget();
     });
 
-    let new_dir = move |name: String| async move {
+    let new_dir_virtual = move |name: String| async move {
         fn_api_bool_response(
             "Create new directory",
             global_error.0,
@@ -138,7 +192,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         .await;
     };
 
-    let rename = move |name: String| async move {
+    let rename_virtual = move |name: String| async move {
         if let Some(dir) = fetch_dir()
             && let Some(change) = dir.children.iter().find(|d| d.is_selected)
         {
@@ -153,7 +207,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         }
     };
 
-    let delete = move |id: i64| async move {
+    let delete_virtual = move |id: i64| async move {
         fn_api_bool_response(
             "Delete directory",
             global_error.0,
@@ -181,9 +235,15 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
         .await;
     };
 
+    let mut selected_file = use_signal(|| FileViewInfo::default());
+    let mut selected_file_index = use_signal(|| 0);
     let mut select_item = move |index: usize, force: bool| {
         fetch_dir.with_mut(|opt_f| {
             if let Some(fv) = opt_f {
+                if let Some(child) = fv.children.get(index) {
+                    selected_file.set(child.clone());
+                    selected_file_index.set(index);
+                }
                 fv.select_single_item(index, force);
             }
         });
@@ -223,141 +283,171 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                 match &*fetch_dir.read_unchecked() {
                     Some(dir) => {
                         rsx! {
-                            if let Some(_found_dir) = &dir.current_dir {
-                                div {
-                                    class: Css::FILE_VIEWER_TABLE_CONTAINER,
-                                    oncontextmenu: move |evt: MouseEvent| {
-                                        evt.prevent_default();
-                                        js_show_context_menu(context_menu_id.as_str(), &evt);
-                                    },
-                                    if props.is_virtual {
-                                        ContextMenu { anchor_id: &Id::FileViewerContextMenuVirtual,
-                                            {auxiliary}
-                                            MenuItem {
-                                                text: "Rename",
-                                                icon: Icons::EDIT,
-                                                onclick: move |_evt: Event<MouseData>| async move {
-                                                    dialog_operation.set(DialogOperation::Rename);
-                                                    if let Some(dir) = fetch_dir.value()() &&
-                                                       let Some(selected)  = dir.selected() {
-                                                        js_show_modal(Id::FileViewerDialog.as_str());
-                                                        dialog_input_value.set(selected.file_name.clone());
-                                                    }
-                                                },
-                                            }
-                                            MenuItem {
-                                                text: "Delete",
-                                                icon: Icons::X_MARK,
-                                                onclick: move |_evt: Event<MouseData>| async move {
-                                                    js_hide_popover(Id::FileViewerContextMenuVirtual.as_str_postfix());
-                                                    if let Some(dir) = fetch_dir.value()()
-                                                    && let Some(selected) = dir.selected()
-                                                    {
-                                                        delete(selected.id).await;
-                                                    }
-                                                },
-                                            }
-                                            if let Some(selected) = dir.selected() && selected.is_dir && let id = selected.id {
-                                                hr {}
-                                                MenuItemNested {
-                                                    anchor_id: &Id::FileViewerContextMenuVirtualIcons,
-                                                    text: "Icon",
-                                                    icon: Icons::SANDPIT,
-                                                    div { class: Css::FOLDER_ICONS,
-                                                        for folder_ico in Const::FOLDER_ICONS {
-                                                            img {
-                                                                class: [Css::HEADER_DROPDOWN, either!(folder_ico == selected.icon, Css::SELECTED, "")]
-                                                                    .concat(),
-                                                                src: format!("{}#{}", file_theme.as_file_theme(), folder_ico),
-                                                                title: folder_ico,
-                                                                onclick: move |_| async move { change_icon(folder_ico, id).await },
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        DialogField {
-                                            id: &Id::FileViewerDialog,
-                                            label: match dialog_operation() {
-                                                DialogOperation::NewDir => "New Folder Name",
-                                                DialogOperation::Rename => "Rename Folder",
-                                                _ => "",
-                                            },
-                                            value: dialog_input_value,
-                                            validator: Validators::virtual_dir_name(
-                                                dir
-                                                    .children
-                                                    .iter()
-                                                    .filter(|d| d.is_dir)
-                                                    .map(|d| d.file_name.clone())
-                                                    .collect(),
-                                            ),
-                                            on_save: use_callback(move |value: String| {
-                                                spawn(async move {
-                                                    match dialog_operation() {
-                                                        DialogOperation::NewDir => new_dir(value).await,
-                                                        DialogOperation::Rename => rename(value).await,
-                                                        _ => {}
-                                                    }
-                                                });
-                                            }),
-                                        }
-                                    } else {
-                                        ContextMenu { anchor_id: &Id::FileViewerContextMenuPhysical,
-                                            p { "{props.is_virtual}" }
-                                            p { "item" }
-                                            p { "item" }
-                                            p { "item" }
-                                            p { "item" }
-                                            p { "item" }
-                                            p { "item" }
-                                            p { "item" }
-                                        }
-                                    }
-
-                                    table {
-                                        tr {
-                                            th { "File" }
-                                            th { "Size" }
-                                            th { "Modified" }
-                                        }
-                                        for (index , child) in dir.children.clone().iter().enumerate() {
-                                            if let is_dir = child.is_dir && let move_path = child.file_name.clone() {
-                                                tr {
-                                                    class: either!(child.is_selected, Css::SELECTED, ""),
-                                                    ondoubleclick: move |_| {
-                                                        if is_dir {
-                                                            update_current_path(format!("{}{}", current_path(), move_path));
-                                                        }
-                                                    },
-                                                    onclick: move |_| {
-                                                        select_item(index, false);
-                                                    },
-                                                    oncontextmenu: move |_| {
-                                                        select_item(index, true);
-                                                    },
-                                                    td {
-                                                        div { class: [Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE, Css::GAP_S].concat(),
-                                                            img {
-                                                                class: Css::MD,
-                                                                src: format!("{}#{}", file_theme.as_file_theme(), child.icon),
-                                                            }
-                                                            span { "{child.file_name}" }
-                                                        }
-                                                    }
-                                                    td { "{child.file_size_pretty}" }
-                                                    td { "{child.modified}" }
-                                                }
-                                            }
-                                        }
-                                    }
+                            if let selected_list = props
+                                .selected
+                                .cloned()
+                                .get(&current_path())
+                                .unwrap_or(&vec![])
+                            {
+                                if dir.current_dir.is_none() && selected_list.is_empty() {
+                                    h2 { "Failed to find directory" }
                                 }
-                                if dir.children.is_empty() {
+                                else if dir.children.is_empty() {
                                     h2 { "Directory is empty" }
+                                } else {
+                                    div {
+                                        class: Css::FILE_VIEWER_TABLE_CONTAINER,
+                                        oncontextmenu: move |evt: MouseEvent| {
+                                            evt.prevent_default();
+                                            js_show_context_menu(context_menu_id.as_str(), &evt);
+                                        },
+                                        if props.is_virtual {
+                                            ContextMenu { anchor_id: &Id::FileViewerContextMenuVirtual,
+                                                {auxiliary}
+                                                MenuItem {
+                                                    text: "Rename",
+                                                    icon: Icons::EDIT,
+                                                    onclick: move |_evt: Event<MouseData>| async move {
+                                                        dialog_operation.set(DialogOperation::Rename);
+                                                        if let Some(dir) = fetch_dir.value()() &&
+                                                           let Some(selected)  = dir.selected() {
+                                                            js_show_modal(Id::FileViewerDialog.as_str());
+                                                            dialog_input_value.set(selected.file_name.clone());
+                                                        }
+                                                    },
+                                                }
+                                                if let is_pending = selected_file().details.is_some() {
+                                                    MenuItem {
+                                                        text: either!(is_pending, "Remove", "Delete"),
+                                                        icon: Icons::X_MARK,
+                                                        onclick: move |_evt: Event<MouseData>| async move {
+                                                            js_hide_popover(Id::FileViewerContextMenuVirtual.as_str_postfix());
+                                                            if is_pending {
+                                                                props.remove_file.call(selected_file());
+                                                            } else {
+                                                                if let Some(dir) = fetch_dir.value()()
+                                                                && let Some(selected) = dir.selected()
+                                                                {
+                                                                    delete_virtual(selected.id).await;
+                                                                }
+                                                            }
+
+                                                        },
+                                                    }
+                                                }
+                                                if let Some(selected) = dir.selected() && selected.is_dir && let id = selected.id {
+                                                    hr {}
+                                                    MenuItemNested {
+                                                        anchor_id: &Id::FileViewerContextMenuVirtualIcons,
+                                                        text: "Icon",
+                                                        icon: Icons::SANDPIT,
+                                                        div { class: Css::FOLDER_ICONS,
+                                                            for folder_ico in Const::FOLDER_ICONS {
+                                                                img {
+                                                                    class: [Css::HEADER_DROPDOWN, either!(folder_ico == selected.icon, Css::SELECTED, "")]
+                                                                        .concat(),
+                                                                    src: format!("{}#{}", file_theme.as_file_theme(), folder_ico),
+                                                                    title: folder_ico,
+                                                                    onclick: move |_| async move { change_icon(folder_ico, id).await },
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            DialogField {
+                                                id: &Id::FileViewerDialog,
+                                                label: match dialog_operation() {
+                                                    DialogOperation::NewDir => "New Folder Name",
+                                                    DialogOperation::Rename => "Rename Folder",
+                                                    _ => "",
+                                                },
+                                                value: dialog_input_value,
+                                                validator: Validators::virtual_dir_name(
+                                                    dir
+                                                        .children
+                                                        .iter()
+                                                        .filter(|d| d.is_dir)
+                                                        .map(|d| d.file_name.clone())
+                                                        .collect(),
+                                                ),
+                                                on_save: use_callback(move |value: String| {
+                                                    spawn(async move {
+                                                        match dialog_operation() {
+                                                            DialogOperation::NewDir => new_dir_virtual(value).await,
+                                                            DialogOperation::Rename => rename_virtual(value).await,
+                                                            _ => {}
+                                                        }
+                                                    });
+                                                }),
+                                            }
+                                        } else {
+                                            ContextMenu { anchor_id: &Id::FileViewerContextMenuPhysical,
+                                                MenuItem {
+                                                    text: either!(selected_file().is_dir, "Add directory", "Add file"),
+                                                    icon: either!(selected_file().is_dir, Icons::DIR_PLUS, Icons::FILE_PLUS),
+                                                    onclick: move |_evt: Event<MouseData>| async move {
+                                                        if let Some(file) = fetch_dir()
+                                                            .unwrap_or_default()
+                                                            .children
+                                                            .get(selected_file_index())
+                                                        {
+                                                            let mut f = file.clone();
+                                                            f.details = Some(
+                                                                FileViewDetails::new(current_path(), file.file_name.clone()),
+                                                            );
+                                                            props.add_file.call(f);
+                                                        }
+                                                        js_hide_popover(Id::FileViewerContextMenuPhysical.as_str_postfix());
+                                                    },
+                                                }
+                                            }
+                                        }
+
+                                        table {
+                                            tr {
+                                                th { "File" }
+                                                th { "Size" }
+                                                th { "Modified" }
+                                            }
+                                            for (index , child) in dir.children.clone().iter().enumerate() {
+                                                if let is_dir = child.is_dir && let move_path = child.file_name.clone()
+                                                    && let is_pending = child.details.is_some()
+                                                {
+                                                    tr {
+                                                        class: [
+                                                            either!(child.is_selected, Css::SELECTED, ""),
+                                                            either!(is_pending, Css::FILE_VIEWER_PENDING_ROW, ""),
+                                                        ]
+                                                            .concat(),
+                                                        ondoubleclick: move |_| {
+                                                            if is_dir {
+                                                                update_current_path(format!("{}{}", current_path(), move_path));
+                                                            }
+                                                        },
+                                                        onclick: move |_| {
+                                                            select_item(index, false);
+                                                        },
+                                                        oncontextmenu: move |_| {
+                                                            select_item(index, true);
+                                                        },
+                                                        td {
+                                                            div { class: [Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE, Css::GAP_S].concat(),
+                                                                img {
+                                                                    class: Css::MD,
+                                                                    src: format!("{}#{}", file_theme.as_file_theme(), child.icon),
+                                                                }
+                                                                span { "{child.file_name}" }
+                                                            }
+                                                        }
+                                                        td { "{child.file_size_pretty}" }
+                                                        td { "{child.modified}" }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
-                            } else {
-                                h2 { "Failed find dir" }
                             }
                         }
                     }
@@ -367,7 +457,16 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                 }
             }
         }
-        Debug { current_path: current_path(), breadcrumb: breadcrumbs() }
+        if cfg!(debug_assertions) {
+            Debug {
+                is_virtual: props.is_virtual,
+                current_path,
+                breadcrumbs,
+                selected_file,
+                selected_file_index,
+            }
+        }
+
     }
 }
 
@@ -569,27 +668,32 @@ fn TopTools(
 
 #[cfg(debug_assertions)]
 #[component]
-fn Debug(current_path: ReadSignal<String>, breadcrumb: ReadSignal<Breadcrumb>) -> Element {
+fn Debug(
+    is_virtual: bool,
+    current_path: ReadSignal<String>,
+    breadcrumbs: ReadSignal<Breadcrumb>,
+    selected_file: ReadSignal<FileViewInfo>,
+    selected_file_index: ReadSignal<usize>,
+) -> Element {
     use crate::frontend::components::header::{
-        header_extra::HeaderExtraIcons, header_icon::HeaderIcon,
+        header_extra::HeaderExtraIcons, header_icon::HeaderIconDebug,
     };
+    let menu_text = either!(is_virtual, "virtual", "physical");
+    let button_id = either!(is_virtual, "v-dbg_btn", "p-dbg_btn");
+    let menu_id = either!(is_virtual, "v-dbg_menu", "p-dbg_menu");
+    let position = either!(is_virtual, 1_usize, 2_usize);
 
     rsx! {
-        HeaderExtraIcons {
-            HeaderIcon { button_id: "dbg_btn", menu_id: "dbg_menu", icon: Icons::BUG,
+        HeaderExtraIcons { position,
+            HeaderIconDebug { button_id, menu_id, icon: Icons::BUG,
                 div { class: Css::DEBUG_MENU, style: "width:20rem",
-                    h2 { margin: false, "Debug" }
+                    h2 { margin: false, "{menu_text} debug" }
                     p { "current_path: {current_path}" }
-                    hr {}
-                    p { "breadcrumb: {breadcrumb:?}" }
+                    p { "breadcrumbs: {breadcrumbs:?}" }
+                    p { "selected_file: {selected_file:?}" }
+                    p { "selected_file_index: {selected_file_index:?}" }
                 }
             }
         }
     }
-}
-
-#[cfg(not(debug_assertions))]
-#[component]
-fn Debug(current_path: ReadSignal<String>, breadcrumb: ReadSignal<Breadcrumb>) -> Element {
-    rsx! {} // Nothing for release build
 }

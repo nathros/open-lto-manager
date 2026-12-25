@@ -11,7 +11,7 @@ pub fn ContextMenu(props: ContextMenuConfig) -> Element {
         button {
             id: props.anchor_id.as_str(),
             class: static_concat!(Css::CONTEXT_MENU_ANCHOR, Css::HIDDEN_BUTTON_ANCHOR),
-            "popovertarget": props.anchor_id.as_str_postfix(),
+            popovertarget: props.anchor_id.as_str_postfix(),
         }
         div {
             id: props.anchor_id.as_str_postfix(),

@@ -20,6 +20,22 @@ pub struct FileViewInfo {
     pub created: DateTime<Local>,
     pub modified: DateTime<Local>,
     pub icon: String,
+    pub details: Option<FileViewDetails>,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize, PartialEq, Clone)]
+pub struct FileViewDetails {
+    pub original_source: String,
+    pub original_name: String,
+}
+
+impl FileViewDetails {
+    pub fn new(original_source: String, original_name: String) -> FileViewDetails {
+        FileViewDetails {
+            original_source,
+            original_name,
+        }
+    }
 }
 
 impl FileView {
@@ -55,7 +71,6 @@ impl FileViewInfo {
         });
     }
 
-    #[cfg(feature = "server")]
     pub fn pretty_size(file_size: i64) -> String {
         let mut size = file_size as f32;
         if size < 1024.0 {

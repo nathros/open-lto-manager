@@ -28,17 +28,22 @@ impl ExpandingMenuConfig {
                     vec![
                         ExpandingMenuItemConfig {
                             icon: "".to_string(),
-                            label: "View".to_string(),
+                            label: "View library".to_string(),
                             link: Route::ViewLibrary {}.to_string(),
                         },
                         ExpandingMenuItemConfig {
                             icon: "".to_string(),
-                            label: "Add Tape".to_string(),
+                            label: "Virtual filesystem".to_string(),
+                            link: Route::VirtualFilesystem {}.to_string(),
+                        },
+                        ExpandingMenuItemConfig {
+                            icon: "".to_string(),
+                            label: "Add tape".to_string(),
                             link: Route::Tape { id: (0) }.to_string(),
                         },
                         ExpandingMenuItemConfig {
                             icon: "".to_string(),
-                            label: "Generate LTO Label".to_string(),
+                            label: "Generate LTO label".to_string(),
                             link: Route::GenLabel {}.to_string(),
                         },
                     ],

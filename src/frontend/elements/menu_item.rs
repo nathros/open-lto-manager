@@ -110,7 +110,7 @@ pub fn MenuItemNested(props: MenuItemNestedProps) -> Element {
         button {
             class: [Css::ICON_LIST_ITEM, Css::FLEX_ROW, Css::FLEX_ALIGN_CENTRE].concat(),
             id: props.anchor_id.as_str(),
-            "popovertarget": props.anchor_id.as_str_postfix(),
+            popovertarget: props.anchor_id.as_str_postfix(),
             span { class: [Css::ICON, Css::SM, props.icon].concat() }
             span { "{props.text}" }
             span { class: static_concat!(Css::ICON, Css::SM, Icons::CHEVRON_RIGHT, Css::FLOAT_RIGHT) }

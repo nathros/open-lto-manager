@@ -11,7 +11,7 @@ pub fn DropDown(props: DropDownConfig) -> Element {
         button {
             id: props.anchor_id.as_str(),
             class: Css::BTN_RESET,
-            "popovertarget": props.anchor_id.as_str_postfix(),
+            popovertarget: props.anchor_id.as_str_postfix(),
             {props.anchor}
         }
         div {

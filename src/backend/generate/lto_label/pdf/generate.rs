@@ -44,7 +44,7 @@ pub fn generate_lto_label_pdf(pages_str: Vec<String>, page_type: PDFPageType) ->
         })
         .collect();
 
-    // TODO investigate: for some reason SVG label.size() is ~33.3% too big
+    // TODO investigate: for some reason SVG label.size() is ~33.3% too big, https://github.com/LaurenzV/krilla/pull/485
     // It is close but not exact to mm to pt conversion
     const SCALE: f32 = 104.713 / 78.5; // In Inkscape at no scale get 104.713mm when expect 78.5mm
     let page_config = page_type.get_config();

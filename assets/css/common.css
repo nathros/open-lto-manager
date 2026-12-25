@@ -103,6 +103,9 @@ dialog {
 	.selected {
 		background-color: hsl(from var(--colour-accent) h s calc(l - 25));
 	}
+	option {
+		background-color: var(--fill);
+	}
 }
 .bg /* impl Css::BG */ {
 	background-color: black;

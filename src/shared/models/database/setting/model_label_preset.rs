@@ -7,8 +7,6 @@ use rusqlite::{
 };
 use std::fmt;
 
-#[cfg(feature = "server")]
-use crate::backend::database::db::database_generic_error;
 use crate::shared::models::select_option::EnumStr;
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
@@ -129,6 +127,8 @@ impl LabelOptions {
 #[cfg(feature = "server")]
 impl ToSql for LabelOptions {
     fn to_sql(&self, assign: rusqlite::types::Assign) -> rusqlite::Result<()> {
+        use crate::backend::database::db::database_generic_error;
+
         match serde_json::to_string(self) {
             Ok(o) => assign.assign_transient_text(o),
             Err(e) => Err(database_generic_error(e.to_string())),

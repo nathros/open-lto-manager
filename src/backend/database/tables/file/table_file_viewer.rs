@@ -31,6 +31,7 @@ impl RecordFill<FileViewInfo> for TableFile<FileViewInfo> {
             file_size_pretty: FileViewInfo::pretty_size(row.get(offset + 3)?),
             created: row.get(offset + 4)?,
             modified: row.get(offset + 5)?,
+            details: None,
         })
     }
 }

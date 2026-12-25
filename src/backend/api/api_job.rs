@@ -1,8 +1,8 @@
-use std::collections::HashSet;
-
 use dioxus::prelude::*;
 
-use crate::shared::models::database::job::model_job::RecordJob;
+use crate::shared::models::database::job::{
+    model_backup_job::RecordBackupJob, model_job::RecordJob,
+};
 
 #[get("/api/job/all",  user_id: crate::backend::auth::UserIdSession)]
 pub async fn api_list_jobs() -> Result<Vec<RecordJob>> {
@@ -15,53 +15,19 @@ pub async fn api_list_jobs() -> Result<Vec<RecordJob>> {
 }
 
 #[post("/api/job/new_backup",  user_id: crate::backend::auth::UserIdSession)]
-pub async fn api_new_backup(mut new_job: RecordJob, files: HashSet<String>) -> Result<bool> {
-    use crate::{
-        backend::database::{
-            db::DB,
-            tables::{
-                job::table_job::TableJob,
-                job_metadata::table_job_metadata::TableJobMetadata,
-                table::{RecordDelete, RecordInsert, RecordInsertBatch},
-            },
-        },
-        shared::models::database::job_metadata::model_job_metadata::{
-            JobMetadataKey, RecordJobMetadata,
-        },
+pub async fn api_new_backup(mut new_job: RecordBackupJob) -> Result<bool> {
+    use crate::backend::database::{
+        db::DB,
+        tables::{job::table_job::TableJob, table::RecordInsert},
     };
-    new_job.user_id = user_id.0;
+    new_job.job.user_id = user_id.0;
 
-    DB.with(|db| {
-        let job_id = match TableJob::insert(db, &new_job) {
-            Ok(id) => id,
-            Err(e) => return Err(e)?,
-        };
-
-        // Now add metadata
-        let mut files_meta = Vec::with_capacity(files.len());
-
-        for (index, file_name) in files.iter().enumerate() {
-            files_meta.push(RecordJobMetadata {
-                id: 0,
-                job_id,
-                key: JobMetadataKey::FilePhysical,
-                index: index as i64,
-                value: file_name.to_owned(),
-            });
-        }
-
-        match TableJobMetadata::insert_batch(db, &files_meta) {
-            Ok(_) => Ok(true),
-            Err(e) => {
-                error!("Failed to insert JobMetadata batch {} for {:?}", e, new_job);
-                // On error to insert clear up job
-                match TableJob::delete(db, job_id) {
-                    Ok(_) => Err(e)?,
-                    Err(e_inner) => Err(e_inner)?,
-                }
-            }
-        }
-    })
+    DB.with(
+        |db| match TableJob::<RecordBackupJob>::insert(db, &new_job) {
+            Ok(id) => Ok(id > 0),
+            Err(e) => Err(e)?,
+        },
+    )
 }
 
 #[delete("/api/job", _user_id: crate::backend::auth::UserIdSession)]

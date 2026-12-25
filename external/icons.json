@@ -188,6 +188,12 @@
 			"iconoir": "icons/solid/long-arrow-right-up.svg",
 			"sargam": "Icons/Line/si_Left_up.svg"
 		},
+		"file-plus": {
+			"tabler": "icons/outline/file-plus.svg",
+			"remix": "icons/Document/file-add-fill.svg",
+			"iconoir": "icons/regular/page-plus.svg",
+			"sargam": "../iconoir/icons/regular/page-plus.svg"
+		},
 		"star": {
 			"tabler": "icons/filled/star.svg",
 			"remix": "icons/System/star-fill.svg",

@@ -133,7 +133,7 @@ fn GenLabelInner() -> Element {
     };
 
     let label_tab = rsx! {
-        form { class: Css::FORM_GRID,
+        form { class: [Css::FORM_GRID, Css::MD].concat(),
             Select {
                 label: "Tape Type".to_string(),
                 options: vec_into(types()),
@@ -200,7 +200,7 @@ fn GenLabelInner() -> Element {
     };
 
     let style_tab = rsx! {
-        form { class: Css::FORM_GRID,
+        form { class: [Css::FORM_GRID, Css::MD].concat(),
             Select {
                 label: "Theme".to_string(),
                 options: vec_into_enum_default::<LabelTheme>(),
@@ -290,7 +290,7 @@ fn GenLabelInner() -> Element {
     };
 
     let text_tab = rsx! {
-        form { class: Css::FORM_GRID,
+        form { class: [Css::FORM_GRID, Css::MD].concat(),
             Input {
                 type_: InputType::Number,
                 label: "Width (mm)".to_string(),
@@ -373,7 +373,7 @@ fn GenLabelInner() -> Element {
     };
 
     let page_tab = rsx! {
-        form { class: Css::FORM_GRID,
+        form { class: [Css::FORM_GRID, Css::MD].concat(),
             Select {
                 label: "Page Type".to_string(),
                 options: vec_into_enum::<PDFPageType>(),
@@ -432,9 +432,7 @@ fn GenLabelInner() -> Element {
 
     rsx! {
         div { class: Css::FLEX_ROW,
-            Card {
-                style: "min-width: 16rem",
-                class: static_concat!(Css::FLEX_COL),
+            Card { class: Css::FLEX_COL,
                 Tab {
                     labels: vec![
                         TabLabel::new("Label", None),
@@ -538,7 +536,9 @@ fn GenLabelInner() -> Element {
                 }
             }
         }
-        Debug { options, form_valid: form_valid() }
+        if cfg!(debug_assertions) {
+            Debug { options, form_valid: form_valid() }
+        }
     }
 }
 
@@ -546,12 +546,15 @@ fn GenLabelInner() -> Element {
 #[component]
 fn Debug(options: Signal<LabelOptions>, form_valid: bool) -> Element {
     use crate::frontend::{
-        components::header::{header_extra::HeaderExtraIcons, header_icon::HeaderIcon},
+        components::header::{header_extra::HeaderExtraIcons, header_icon::HeaderIconDebug},
         icons::Icons,
     };
     rsx! {
         HeaderExtraIcons {
-            HeaderIcon { button_id: "dbg_btn", menu_id: "dbg_menu", icon: Icons::BUG,
+            HeaderIconDebug {
+                button_id: Id::DebugMenu.as_str(),
+                menu_id: Id::DebugMenu.as_str_postfix(),
+                icon: Icons::BUG,
                 div { class: Css::DEBUG_MENU, style: "width:20rem",
                     h2 { "Debug" }
                     p { "{options():?}" }
@@ -561,10 +564,4 @@ fn Debug(options: Signal<LabelOptions>, form_valid: bool) -> Element {
             }
         }
     }
-}
-
-#[cfg(not(debug_assertions))]
-#[component]
-fn Debug(options: Signal<LabelOptions>, form_valid: bool) -> Element {
-    rsx! {}
 }

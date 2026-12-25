@@ -172,7 +172,7 @@ impl TableJobMetadata<RecordJobMetadata> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use crate::{
         backend::database::{
             db::tests::create_test_database,
@@ -184,7 +184,7 @@ mod tests {
         shared::models::database::job_metadata::model_job_metadata::RecordJobMetadata,
     };
 
-    fn create_table(conn: &rusqlite::Connection) {
+    pub fn create_table(conn: &rusqlite::Connection) {
         // TableJobMetadata depends on TableJob which depends on TableUser
         table_job::tests::create_table(conn);
 

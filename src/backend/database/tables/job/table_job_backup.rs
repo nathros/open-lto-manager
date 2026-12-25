@@ -1,57 +1,33 @@
-/*
-impl RecordRead<RecordBackupJob> for TableJob<RecordBackupJob> {
+use rusqlite::Connection;
+use tracing::info;
+
+use crate::{
+    backend::database::tables::{
+        job::table_job::TableJob,
+        job_metadata::table_job_metadata::TableJobMetadata,
+        table::{RecordInsert, RecordInsertBatch, RecordRead},
+    },
+    shared::models::database::job::model_backup_job::{BackupFile, RecordBackupJob},
+};
+
+/*impl RecordRead<RecordBackupJob> for TableJob<RecordBackupJob> {
     fn get(db: &Connection, record_id: i64) -> Result<RecordBackupJob, rusqlite::Error> {
-        db.prepare(
-            "SELECT
-                id,
-                user_id,
-                name,
-                job_type,
-                job_status,
-                start_time,
-                end_time,
-                comment
-            FROM job
-            WHERE id = ?1",
-        )?
-        .query_one([record_id], |row| TableJob::fill(row, 0))
+        let job = TableJob::get(db, record_id)?;
+        Ok(RecordBackupJob { job, files: vec![] })
+    }
+}*/
+
+impl RecordInsert<RecordBackupJob> for TableJob<RecordBackupJob> {
+    fn insert(db: &Connection, record: &RecordBackupJob) -> Result<i64, rusqlite::Error> {
+        let job_id = TableJob::insert(db, &record.job)?;
+        let mut files = record.files.clone(); // TODO avoid clone
+        files.iter_mut().for_each(|f| f.job_id = job_id); // Set new job id
+        TableJobMetadata::<BackupFile>::insert_batch(db, &files)?;
+        Ok(job_id)
     }
 }
 
-impl RecordInsert<RecordJob> for TableJob<RecordJob> {
-    fn insert(db: &Connection, record: &RecordJob) -> Result<i64, rusqlite::Error> {
-        db.execute(
-            "INSERT INTO job (
-                    user_id,
-                    name,
-                    job_type,
-                    job_status,
-                    start_time,
-                    end_time,
-                    comment)
-                VALUES (
-                    ?1,
-                    ?2,
-                    ?3,
-                    ?4,
-                    ?5,
-                    ?6,
-                    ?7);",
-            params![
-                record.user_id,
-                record.name,
-                record.job_type,
-                record.job_status,
-                record.start_time,
-                record.end_time,
-                record.comment,
-            ],
-        )?;
-        Ok(db.last_insert_rowid())
-    }
-}
-
-impl RecordUpdate<RecordJob> for TableJob<RecordJob> {
+/*impl RecordUpdate<RecordJob> for TableJob<RecordJob> {
     fn update(db: &Connection, record: &RecordJob) -> Result<usize, rusqlite::Error> {
         db.execute(
             "UPDATE job SET
@@ -98,7 +74,7 @@ impl RecordFill<RecordBackupJob> for TableJob<RecordBackupJob> {
             files: vec![],
         })
     }
-}
+}*/
 
 #[cfg(test)]
 pub mod tests {
@@ -112,4 +88,3 @@ pub mod tests {
         create_table(&conn);
     }
 }
-*/

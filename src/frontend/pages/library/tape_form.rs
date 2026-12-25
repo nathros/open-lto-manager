@@ -16,6 +16,7 @@ use crate::{
             select::Select,
             vertical_divider::VerticalDivider,
         },
+        id::Id,
         level::Level,
     },
     shared::{
@@ -232,7 +233,9 @@ pub fn TapeForm(
                 }
             }
         }
-        Debug { tape, form_invalid: form_invalid.read().unwrap_or(true) }
+        if cfg!(debug_assertions) {
+            Debug { tape, form_invalid: form_invalid.read().unwrap_or(true) }
+        }
     }
 }
 
@@ -240,12 +243,15 @@ pub fn TapeForm(
 #[component]
 fn Debug(tape: Signal<RecordTape>, form_invalid: bool) -> Element {
     use crate::frontend::{
-        components::header::{header_extra::HeaderExtraIcons, header_icon::HeaderIcon},
+        components::header::{header_extra::HeaderExtraIcons, header_icon::HeaderIconDebug},
         icons::Icons,
     };
     rsx! {
         HeaderExtraIcons {
-            HeaderIcon { button_id: "dbg_btn", menu_id: "dbg_menu", icon: Icons::BUG,
+            HeaderIconDebug {
+                button_id: Id::DebugMenu.as_str(),
+                menu_id: Id::DebugMenu.as_str_postfix(),
+                icon: Icons::BUG,
                 div { class: Css::DEBUG_MENU, style: "width:20rem",
                     h2 { "Debug" }
                     p { "{tape():?}" }
@@ -257,10 +263,4 @@ fn Debug(tape: Signal<RecordTape>, form_invalid: bool) -> Element {
             }
         }
     }
-}
-
-#[cfg(not(debug_assertions))]
-#[component]
-fn Debug(tape: Signal<RecordTape>, form_invalid: bool) -> Element {
-    rsx! {} // Nothing for release build
 }

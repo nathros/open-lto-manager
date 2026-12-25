@@ -14,19 +14,13 @@
 }
 .file-viewer
 .table-container /* impl Css::FILE_VIEWER_TABLE_CONTAINER */ {
-	max-height: calc(
-		100vh - var(--main-header-height) - (var(--padding-l) * 2) -
-			var(--padding-s)
-	);
+	max-height: calc(100vh - var(--main-header-height) - (var(--padding-x) * 18));
 	overflow-y: auto;
 	border-radius: var(--radius);
 	outline: var(--border);
 }
 .file-viewer-pair .table-container {
-	max-height: calc(
-		100vh - var(--main-header-height) - (var(--padding-m) * 7) -
-			var(--padding-s) + 1px
-	);
+	max-height: calc(100vh - var(--main-header-height) - (var(--padding-x) * 29));
 }
 .breadcrumb > div {
 	width: 100%;
@@ -65,4 +59,23 @@
 }
 .table-container > table > tr:first-child > th:last-child {
 	box-shadow: unset;
+}
+.table-container
+.pending-row /* impl Css::FILE_VIEWER_PENDING_ROW */ {
+	background: repeating-linear-gradient(
+		-45deg,
+		transparent,
+		transparent 4.5px,
+		hsl(from var(--colour-accent) h s calc(l + 40)) 4.5px,
+		hsl(from var(--colour-accent) h s calc(l + 40)) 9px
+	);
+}
+.table-container .pending-row.selected {
+	background: repeating-linear-gradient(
+		-45deg,
+		transparent,
+		transparent 4.5px,
+		hsl(from var(--colour-accent) h s calc(l + 32)) 4.5px,
+		hsl(from var(--colour-accent) h s calc(l + 32)) 9px
+	);
 }

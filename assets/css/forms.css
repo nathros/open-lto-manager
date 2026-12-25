@@ -3,12 +3,12 @@
 	gap: var(--padding-m);
 }
 .form-grid.md {
-	min-width: 14rem;
-	max-width: 14rem;
+	min-width: 16rem;
+	max-width: 16rem;
 }
 .form-grid.lg {
-	min-width: 28rem;
-	max-width: 28rem;
+	min-width: 32rem;
+	max-width: 32rem;
 }
 .select,
 .input {
@@ -33,7 +33,7 @@ textarea:disabled {
 	cursor: not-allowed;
 }
 .select {
-	padding: var(--padding-s);
+	padding: calc(var(--padding-s) - 1px);
 }
 .input[readonly]:read-only {
 	cursor: default;

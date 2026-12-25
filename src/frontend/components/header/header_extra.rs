@@ -3,8 +3,19 @@ use dioxus::prelude::*;
 use crate::frontend::css::Css;
 
 #[component]
-pub fn HeaderExtraIcons(children: Element) -> Element {
+pub fn HeaderExtraIcons(
+    #[props(optional, default = 1)] position: usize,
+    children: Element,
+) -> Element {
     rsx! {
-        div { class: Css::HEADER_ANCHOR_POSITION, {children} }
+        div {
+            class: format!(
+                "{} {}-{}",
+                Css::HEADER_ANCHOR_POSITION,
+                Css::HEADER_ANCHOR_POSITION,
+                position,
+            ),
+            {children}
+        }
     }
 }

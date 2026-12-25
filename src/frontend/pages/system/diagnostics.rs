@@ -19,6 +19,7 @@ use crate::{
             link::InlineLink,
         },
         icons::Icons,
+        id::Id,
         level::Level,
         modules::accordion::AccordionExtended,
     },
@@ -259,7 +260,9 @@ fn Inner() -> Element {
                     }
                 }
             }
-            DebugLiveEdit { app_state }
+            if cfg!(debug_assertions) {
+                DebugLiveEdit { app_state }
+            }
         }
     }
 }
@@ -268,7 +271,7 @@ fn Inner() -> Element {
 #[component]
 fn DebugLiveEdit(app_state: Loader<AppState>) -> Element {
     use crate::frontend::components::header::{
-        header_extra::HeaderExtraIcons, header_icon::HeaderIcon,
+        header_extra::HeaderExtraIcons, header_icon::HeaderIconDebug,
     };
 
     let style = "label{width:10rem}";
@@ -280,7 +283,10 @@ fn DebugLiveEdit(app_state: Loader<AppState>) -> Element {
     ];
     rsx! {
         HeaderExtraIcons {
-            HeaderIcon { button_id: "dbg_btn", menu_id: "dbg_menu", icon: Icons::BUG,
+            HeaderIconDebug {
+                button_id: Id::DebugMenu.as_str(),
+                menu_id: Id::DebugMenu.as_str_postfix(),
+                icon: Icons::BUG,
                 div { class: Css::DEBUG_MENU,
                     style { dangerous_inner_html: style }
                     H2 { margin: false, "Debug Editor" }
@@ -521,12 +527,6 @@ fn DebugLiveEdit(app_state: Loader<AppState>) -> Element {
             }
         }
     }
-}
-
-#[cfg(not(debug_assertions))]
-#[component]
-fn DebugLiveEdit(app_state: Loader<AppState>) -> Element {
-    rsx! {} // Nothing for release build
 }
 
 #[component]

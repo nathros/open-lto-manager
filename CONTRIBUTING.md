@@ -18,7 +18,7 @@ Install Dioxus cli
 ```
 cargo install dioxus-cli --version 0.7.9
 ```
-##### Make sure libssl-dev is installed
+##### Make sure libssl-dev and pkg-config is installed
 
 ## Vs Code Setup
 ### Install Recommend Extensions
@@ -63,7 +63,7 @@ Remove `auto_login` from `web` and `server` in `Cargo.toml` to disable for debug
     * For each file it searches for CSS comments containing `impl Css::XYZ` and creates a const str to this class name (same line) to: `src/frontend/css.rs`
     * This makes is easy to reference the class name in rsx! and handle CSS changes
 * SVG sprites
-    * The script `external/generate-svg-sprites.sh` will use `external/icons.json`, `external/logos.json` and `external/files.json` to create these files:
+    * The script `external/generate-svg-sprites.sh` (npm and svgo is required) will use `external/icons.json`, `external/logos.json` and `external/files.json` to create these files:
         * `assets/icons-{PACK}.svg` [Icon pack sprites from submodules: external/ defined in `icons.json`]
         * `assets/icons.preview.html` [Showcase for icons listed above]
         * `assets/logo.svg` [Company logos sprite from: external/logos]

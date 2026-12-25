@@ -20,8 +20,10 @@ impl Css {
     pub const HEADER_COL: &str = "header-colour "; // Defined in assets/css/header.css line 104
     pub const RAINBOW: &str = "rainbow "; // Defined in assets/css/header.css line 107
     pub const ID_ACCENT_PICKER: &str = "accent-picker"; // Defined in assets/css/header.css line 110
-    pub const HEADER_ANCHOR_BASE: &str = "h-base"; // Defined in assets/css/header.css line 129
-    pub const HEADER_ANCHOR_POSITION: &str = "header-anchor-position "; // Defined in assets/css/header.css line 132
+    pub const HEADER_ANCHOR_BASE_1: &str = "h-base-1"; // Defined in assets/css/header.css line 129
+    pub const HEADER_ANCHOR_BASE_2: &str = "h-base-2"; // Defined in assets/css/header.css line 132
+    pub const HEADER_ANCHOR_BASE_3: &str = "h-base-3"; // Defined in assets/css/header.css line 136
+    pub const HEADER_ANCHOR_POSITION: &str = "header-anchor-position"; // Defined in assets/css/header.css line 140
     pub const ACCORDION_CONTAINER: &str = "accordion-container "; // Defined in assets/css/accordion.css line 1
     pub const ACTIVE: &str = "active "; // Defined in assets/css/accordion.css line 23
     pub const CONTEXT_MENU_ANCHOR: &str = "context-menu-anchor "; // Defined in assets/css/context_menu.css line 1
@@ -51,6 +53,7 @@ impl Css {
     pub const FILE_VIEWER_BREADCRUMB: &str = "breadcrumb "; // Defined in assets/css/file_viewer.css line 7
     pub const FILE_VIEWER_PAIR: &str = "file-viewer-pair "; // Defined in assets/css/file_viewer.css line 11
     pub const FILE_VIEWER_TABLE_CONTAINER: &str = "table-container "; // Defined in assets/css/file_viewer.css line 16
+    pub const FILE_VIEWER_PENDING_ROW: &str = "pending-row "; // Defined in assets/css/file_viewer.css line 64
     pub const BTN: &str = "btn "; // Defined in assets/css/button.css line 1
     pub const BTN_PRI: &str = "pri "; // Defined in assets/css/button.css line 28
     pub const BTN_RESET: &str = "btn-reset "; // Defined in assets/css/button.css line 47
@@ -76,10 +79,10 @@ impl Css {
     pub const GAP_S: &str = "gap-s "; // Defined in assets/css/common.css line 86
     pub const FILL_SCREEN_CONTAINER: &str = "fill-screen-container "; // Defined in assets/css/common.css line 89
     pub const SELECTED: &str = "selected "; // Defined in assets/css/common.css line 94
-    pub const BG: &str = "bg "; // Defined in assets/css/common.css line 107
-    pub const COL: &str = "col "; // Defined in assets/css/common.css line 122
-    pub const HOVER: &str = "hover "; // Defined in assets/css/common.css line 137
-    pub const HIDDEN_BUTTON_ANCHOR: &str = "hidden-button-anchor "; // Defined in assets/css/common.css line 141
-    pub const ID_SNA: &str = "sna"; // Defined in assets/css/common.css line 145
-    pub const ID_SAND: &str = "sandpit"; // Defined in assets/css/common.css line 167
+    pub const BG: &str = "bg "; // Defined in assets/css/common.css line 110
+    pub const COL: &str = "col "; // Defined in assets/css/common.css line 125
+    pub const HOVER: &str = "hover "; // Defined in assets/css/common.css line 140
+    pub const HIDDEN_BUTTON_ANCHOR: &str = "hidden-button-anchor "; // Defined in assets/css/common.css line 144
+    pub const ID_SNA: &str = "sna"; // Defined in assets/css/common.css line 148
+    pub const ID_SAND: &str = "sandpit"; // Defined in assets/css/common.css line 170
 }

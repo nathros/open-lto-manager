@@ -31,6 +31,7 @@ impl Icons {
     pub const EDIT: &str = "edit ";
     pub const DIR_PLUS: &str = "dir-plus ";
     pub const DIR_UP: &str = "dir-up ";
+    pub const FILE_PLUS: &str = "file-plus ";
     pub const STAR: &str = "star ";
     pub const REFRESH: &str = "refresh ";
     pub const RESTORE: &str = "restore ";

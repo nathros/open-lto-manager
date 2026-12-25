@@ -114,6 +114,7 @@ pub async fn fv_physical_files_in_dir(mut path: String) -> Result<FileView> {
                     file_size_pretty: FileViewInfo::pretty_size(metadata.size() as i64),
                     created: metadata.created().unwrap_or(SystemTime::now()).into(),
                     modified: metadata.modified().unwrap_or(SystemTime::now()).into(),
+                    details: None,
                 }
             } else {
                 unreachable!("Filter not correctly applied")
@@ -140,6 +141,7 @@ pub async fn fv_physical_files_in_dir(mut path: String) -> Result<FileView> {
             created: Local::now(),
             modified: Local::now(),
             icon: FileViewInfo::default_dir_icon().to_string(),
+            details: None,
         }),
         children,
     };

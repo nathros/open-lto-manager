@@ -8,3 +8,6 @@
 div:has(> .debug-menu) {
 	background-color: rgba(from var(--fill) r g b / 75%);
 }
+div:has(> .debug-menu):hover {
+	background-color: var(--bg);
+}

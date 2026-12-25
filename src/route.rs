@@ -11,7 +11,10 @@ use crate::frontend::{
             db_tape::DBTape, db_type::DBType, db_user::DBUser, show_devices::ShowDevices,
         },
         job::{add_job::AddJob, view_job::ViewJob},
-        library::{generate_label::GenLabel, tape::Tape, view_library::ViewLibrary},
+        library::{
+            generate_label::GenLabel, tape::Tape, view_library::ViewLibrary,
+            virtual_filesystem::VirtualFilesystem,
+        },
         login::login_user::LoginUser,
         show::Show,
         system::diagnostics::Diagnostics,
@@ -38,6 +41,8 @@ pub enum Route {
     ViewLibrary {},
     #[route("/library/generate/label")]
     GenLabel {},
+    #[route("/library/virtual/filesystem")]
+    VirtualFilesystem {},
 
     #[route("/jobs/view")]
     ViewJob {},

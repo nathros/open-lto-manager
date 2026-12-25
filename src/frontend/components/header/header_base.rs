@@ -147,7 +147,15 @@ pub fn Header() -> Element {
                         div { class: Css::MAIN_HEADER_LOGO, "{Const::APP_NAME}" }
 
                         button {
-                            id: Id::HeaderBaseAnchor.as_str(),
+                            id: Id::HeaderBaseAnchor3.as_str(),
+                            class: Css::HIDDEN_BUTTON_ANCHOR,
+                        } // Anchor for more Icons if needed
+                        button {
+                            id: Id::HeaderBaseAnchor2.as_str(),
+                            class: Css::HIDDEN_BUTTON_ANCHOR,
+                        } // Anchor for more Icons if needed
+                        button {
+                            id: Id::HeaderBaseAnchor1.as_str(),
                             class: Css::HIDDEN_BUTTON_ANCHOR,
                         } // Anchor for more Icons if needed
 

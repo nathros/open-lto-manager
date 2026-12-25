@@ -126,14 +126,30 @@
 		background-color: rgba(31, 31, 31, 0.6);
 	}
 }
-#h-base /* [trim] impl Css::HEADER_ANCHOR_BASE */ {
-	anchor-name: --header-anchor;
+#h-base-1 /* [trim] impl Css::HEADER_ANCHOR_BASE_1 */ {
+	anchor-name: --header-anchor-1;
 }
-.header-anchor-position /* impl Css::HEADER_ANCHOR_POSITION */ {
+#h-base-2 /* [trim] impl Css::HEADER_ANCHOR_BASE_2 */ {
+	anchor-name: --header-anchor-2;
+	padding-right: calc(var(--padding-s) * 5);
+}
+#h-base-3 /* [trim] impl Css::HEADER_ANCHOR_BASE_3 */ {
+	anchor-name: --header-anchor-3;
+	padding-right: calc(var(--padding-s) * 10);
+}
+.header-anchor-position /* [trim] impl Css::HEADER_ANCHOR_POSITION */ {
 	position: fixed;
-	position-anchor: --header-anchor;
 	position-area: inline-start;
 	/*right: anchor(right);
 	top: calc(anchor(top) - var(--padding-m));*/
 	z-index: 11; /* .main-header::z-index: + 1  */
+}
+.header-anchor-position-1 {
+	position-anchor: --header-anchor-1;
+}
+.header-anchor-position-2 {
+	position-anchor: --header-anchor-2;
+}
+.header-anchor-position-3 {
+	position-anchor: --header-anchor-3;
 }

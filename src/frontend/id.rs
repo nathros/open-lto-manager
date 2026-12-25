@@ -7,7 +7,9 @@ use super::css::Css;
 #[derive(Sequence, PartialEq)]
 pub enum Id {
     GlobalError,
-    HeaderBaseAnchor,
+    HeaderBaseAnchor1,
+    HeaderBaseAnchor2,
+    HeaderBaseAnchor3,
     HeaderNotificationIcon,
     HeaderInfoIcon,
     HeaderUserIcon,
@@ -31,6 +33,8 @@ pub enum Id {
     GenerateLabelPresetMenu,
     GenerateLabelPresetDialog,
 
+    DebugMenu,
+
     ModalJob,
     ModalSandpitError,
     ModalSandpitWarning,
@@ -44,7 +48,9 @@ impl Id {
     pub const fn as_str(&self) -> &str {
         match self {
             Id::GlobalError => "ge",
-            Id::HeaderBaseAnchor => Css::HEADER_ANCHOR_BASE,
+            Id::HeaderBaseAnchor1 => Css::HEADER_ANCHOR_BASE_1,
+            Id::HeaderBaseAnchor2 => Css::HEADER_ANCHOR_BASE_2,
+            Id::HeaderBaseAnchor3 => Css::HEADER_ANCHOR_BASE_3,
             Id::HeaderNotificationIcon => "h-not_i",
             Id::HeaderInfoIcon => "h-info_i",
             Id::HeaderUserIcon => "h-user_i",
@@ -68,6 +74,8 @@ impl Id {
             Id::GenerateLabelPresetMenu => "gl-menu",
             Id::GenerateLabelPresetDialog => "gl-dia",
 
+            Id::DebugMenu => "dbg_menu",
+
             Id::ModalJob => "modal-b_job",
             Id::ModalSandpitError => "modal-sandpit_e",
             Id::ModalSandpitWarning => "modal-sandpit_w",
@@ -83,7 +91,9 @@ impl Id {
         const POSTFIX: &str = "_m";
         match self {
             Id::GlobalError => static_concat!(Id::GlobalError.as_str(), POSTFIX),
-            Id::HeaderBaseAnchor => static_concat!(Id::HeaderBaseAnchor.as_str(), POSTFIX),
+            Id::HeaderBaseAnchor1 => static_concat!(Id::HeaderBaseAnchor1.as_str(), POSTFIX),
+            Id::HeaderBaseAnchor2 => static_concat!(Id::HeaderBaseAnchor2.as_str(), POSTFIX),
+            Id::HeaderBaseAnchor3 => static_concat!(Id::HeaderBaseAnchor3.as_str(), POSTFIX),
             Id::HeaderNotificationIcon => {
                 static_concat!(Id::HeaderNotificationIcon.as_str(), POSTFIX)
             }
@@ -130,6 +140,8 @@ impl Id {
             Id::GenerateLabelPresetDialog => {
                 static_concat!(Id::GenerateLabelPresetDialog.as_str(), POSTFIX)
             }
+
+            Id::DebugMenu => static_concat!(Id::DebugMenu.as_str(), POSTFIX),
 
             Id::ModalJob => static_concat!(Id::ModalJob.as_str(), POSTFIX),
             Id::ModalSandpitError => static_concat!(Id::ModalSandpitError.as_str(), POSTFIX),

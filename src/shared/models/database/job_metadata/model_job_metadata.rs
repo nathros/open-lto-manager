@@ -21,6 +21,7 @@ pub enum JobMetadataKey {
     Undefined = 0,
     FileVirtual = 1,
     FilePhysical = 2,
+    BackupFile = 100,
 }
 
 impl From<i64> for JobMetadataKey {
@@ -29,6 +30,7 @@ impl From<i64> for JobMetadataKey {
             _ if value == JobMetadataKey::Undefined as i64 => JobMetadataKey::Undefined,
             _ if value == JobMetadataKey::FileVirtual as i64 => JobMetadataKey::FileVirtual,
             _ if value == JobMetadataKey::FilePhysical as i64 => JobMetadataKey::FilePhysical,
+            _ if value == JobMetadataKey::BackupFile as i64 => JobMetadataKey::BackupFile,
             _ => JobMetadataKey::Undefined,
         }
     }
