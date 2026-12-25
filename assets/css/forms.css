@@ -52,7 +52,7 @@ textarea:disabled {
 	position: relative;
 	padding: var(--padding-s);
 	border-radius: var(--radius);
-	border: var(--border);
+	outline: var(--border);
 }
 .input-container .input-wrapper {
 	&:has(select) {
@@ -63,10 +63,10 @@ textarea:disabled {
 	}
 	&:hover,
 	&:has(input:hover, select:hover, textarea:hover) {
-		outline: var(--border);
+		outline-width: 2px;
 	}
 	&:has(input.error, select.error, textarea.error) {
-		border-color: var(--colour-error);
+		outline-color: var(--colour-error);
 		animation: shake 0.1s ease-in-out 0s 2;
 	}
 	&:hover:has(input.error, select.error, textarea.error),
@@ -74,8 +74,7 @@ textarea:disabled {
 		outline-color: var(--colour-error);
 	}
 	&:has(input:focus-within, select:focus-within, textarea:focus-within) {
-		outline: var(--border);
-		border-color: var(--colour-accent);
+		outline-width: 2px;
 		outline-color: var(--colour-accent);
 	}
 	&:has(
@@ -83,8 +82,7 @@ textarea:disabled {
 		select.error:focus-within,
 		textarea.error:focus-within
 	) {
-		outline: var(--border);
-		border-color: var(--colour-error);
+		outline-width: 2px;
 		outline-color: var(--colour-error);
 	}
 	&:has(input:disabled, select:disabled, textarea:disabled) {

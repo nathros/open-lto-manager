@@ -40,8 +40,8 @@ impl Css {
     pub const SELECT: &str = "select "; // Defined in assets/css/forms.css line 19
     pub const INPUT_CONTAINER: &str = "input-container "; // Defined in assets/css/forms.css line 42
     pub const INPUT_WRAPPER: &str = "input-wrapper "; // Defined in assets/css/forms.css line 49
-    pub const INPUT_ERROR_ICON: &str = "input-error-icon "; // Defined in assets/css/forms.css line 120
-    pub const RADIO_PILL_CONTAINER: &str = "radio-pill-container "; // Defined in assets/css/forms.css line 146
+    pub const INPUT_ERROR_ICON: &str = "input-error-icon "; // Defined in assets/css/forms.css line 118
+    pub const RADIO_PILL_CONTAINER: &str = "radio-pill-container "; // Defined in assets/css/forms.css line 144
     pub const INPUT_MESSAGE: &str = "input-message "; // Defined in assets/css/input.css line 1
     pub const MESSAGE: &str = "message "; // Defined in assets/css/message.css line 1
     pub const CARD: &str = "card "; // Defined in assets/css/card.css line 1
