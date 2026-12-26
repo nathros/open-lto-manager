@@ -393,6 +393,7 @@ pub fn FileViewer(props: FileViewerProps) -> Element {
                                                             .get(selected_file_index())
                                                         {
                                                             let mut f = file.clone();
+                                                            f.is_selected = false;
                                                             f.details = Some(
                                                                 FileViewDetails::new(current_path(), file.file_name.clone()),
                                                             );

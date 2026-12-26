@@ -113,9 +113,7 @@ pub fn AddJob() -> Element {
                         .find(|f| f.file_name == file.file_name)
                         .is_none()
                     {
-                        let mut file_copy = file.clone();
-                        file_copy.is_selected = false; // As had focus, now reset
-                        children.push(file_copy);
+                        children.push(file.clone());
                     }
                 } else {
                     file_map.insert(path, vec![file.clone()]);
