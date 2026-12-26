@@ -298,26 +298,11 @@ impl TableFile<RecordFile> {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use crate::{
-        backend::database::tables::{file::table_file::TableFile, table::TableCreate},
+        backend::database::tables::file::table_file::TableFile,
         shared::models::database::file::model_file::RecordFile,
     };
-
-    pub fn create_table(conn: &rusqlite::Connection) {
-        assert!(
-            !conn.table_exists(None, "file").unwrap(),
-            "New table should be empty"
-        );
-        assert!(
-            TableFile::<RecordFile>::create_table(conn).is_ok(),
-            "Failed to create table"
-        );
-        assert!(
-            conn.table_exists(None, "file").unwrap(),
-            "create_table() reported Ok but table does not exist"
-        );
-    }
 
     #[test]
     fn rename_virt_dir_from_path() {

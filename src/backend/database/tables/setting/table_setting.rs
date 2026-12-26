@@ -155,50 +155,26 @@ impl TableSetting<SettingEmpty> {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use crate::{
         backend::database::{
             db::tests::create_test_database,
-            tables::{
-                setting::table_setting::TableSetting,
-                table::{RecordInsert, RecordUpdate, TableCreate},
-                tape,
-            },
+            tables::{setting::table_setting::TableSetting, table::RecordUpdate},
         },
         shared::models::database::setting::{
             model_setting::{RecordMisc, SettingsKey},
-            types_setting::{SettingEmpty, SettingTableVersion},
+            types_setting::SettingTableVersion,
         },
     };
 
-    pub fn create_table(conn: &rusqlite::Connection) {
-        tape::table_tape::tests::create_table(conn);
-        assert!(
-            !conn.table_exists(None, "setting").unwrap(),
-            "New table should be empty"
-        );
-        assert!(
-            TableSetting::<RecordMisc<SettingEmpty>>::create_table(conn).is_ok(),
-            "Failed to create table"
-        );
-        assert!(
-            conn.table_exists(None, "setting").unwrap(),
-            "create_table() reported Ok but table does not exist"
-        );
-    }
-
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
 
         let mut test_record = RecordMisc::<SettingTableVersion> {
             key: SettingsKey::Version,
-            data: 123,
+            data: 0,
         };
-        assert!(
-            TableSetting::<RecordMisc<SettingTableVersion>>::insert(&conn, &test_record,).is_ok()
-        );
 
         assert_eq!(
             TableSetting::<RecordMisc<SettingTableVersion>>::get(&conn)

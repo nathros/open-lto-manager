@@ -129,43 +129,21 @@ impl TableManufacturer<RecordManufacturer> {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use crate::{
         backend::database::{
             db::tests::create_test_database,
             tables::{
                 manufacturer::table_manufacturer::TableManufacturer,
-                table::{RecordDelete, RecordInsert, RecordUpdate, TableCreate},
+                table::{RecordDelete, RecordInsert, RecordUpdate},
             },
         },
         shared::models::database::manufacturer::model_manufacturer::RecordManufacturer,
     };
 
-    pub fn create_table(conn: &rusqlite::Connection) {
-        assert!(
-            !conn.table_exists(None, "manufacturer").unwrap(),
-            "New table should be empty"
-        );
-        assert!(
-            TableManufacturer::create_table(conn).is_ok(),
-            "Failed to create table"
-        );
-        assert!(
-            conn.table_exists(None, "manufacturer").unwrap(),
-            "create_table() reported Ok but table does not exist"
-        );
-    }
-
-    #[test]
-    fn create() {
-        let conn = create_test_database();
-        create_table(&conn);
-    }
-
     #[test]
     fn insert() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
         let all_records_current = TableManufacturer::get_all(&conn).unwrap();
         let new_manufacturer_name = "NewName".to_string();
         assert_eq!(
@@ -198,8 +176,7 @@ pub mod tests {
 
     #[test]
     fn update() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
         let all_records_result = TableManufacturer::get_all(&conn);
         assert!(
             all_records_result.is_ok(),
@@ -230,8 +207,7 @@ pub mod tests {
 
     #[test]
     fn delete() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
         let all_records_result = TableManufacturer::get_all(&conn);
         assert!(
             all_records_result.is_ok(),

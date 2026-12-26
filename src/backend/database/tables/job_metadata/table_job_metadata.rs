@@ -173,38 +173,10 @@ impl TableJobMetadata<RecordJobMetadata> {
 
 #[cfg(test)]
 pub mod tests {
-    use crate::{
-        backend::database::{
-            db::tests::create_test_database,
-            tables::{
-                job::table_job, job_metadata::table_job_metadata::TableJobMetadata,
-                table::TableCreate,
-            },
-        },
-        shared::models::database::job_metadata::model_job_metadata::RecordJobMetadata,
-    };
-
-    pub fn create_table(conn: &rusqlite::Connection) {
-        // TableJobMetadata depends on TableJob which depends on TableUser
-        table_job::tests::create_table(conn);
-
-        assert!(
-            !conn.table_exists(None, "job_metadata").unwrap(),
-            "job_metadata table should be empty"
-        );
-        assert!(
-            TableJobMetadata::<RecordJobMetadata>::create_table(conn).is_ok(),
-            "Failed to create job_metadata table"
-        );
-        assert!(
-            conn.table_exists(None, "job_metadata").unwrap(),
-            "create_table() job_metadata reported Ok but table does not exist"
-        );
-    }
+    use crate::backend::database::db::tests::create_test_database;
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let _conn = create_test_database(true);
     }
 }

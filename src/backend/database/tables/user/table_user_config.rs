@@ -104,7 +104,6 @@ pub mod tests {
             db::tests::create_test_database,
             tables::{
                 table::{RecordRead, RecordUpdate},
-                tape,
                 user::table_user::TableUser,
             },
         },
@@ -128,8 +127,7 @@ pub mod tests {
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        tape::table_tape::tests::create_table(&conn);
+        let conn = create_test_database(true);
 
         // Get first found user from complete record
         let test_user = TableUser::<RecordUser>::get_all(&conn)

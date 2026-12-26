@@ -66,11 +66,10 @@ impl TableSetting<RecordLabelPreset> {
 mod tests {
     use crate::{
         backend::database::{
-            db::tests::create_test_database,
+            db::tests::{any_user, create_test_database},
             tables::{
-                setting::table_setting::{self, TableSetting},
+                setting::table_setting::TableSetting,
                 table::{RecordInsert, RecordUpdate},
-                user::table_user::{self},
             },
         },
         shared::models::database::setting::model_label_preset::{LabelOptions, RecordLabelPreset},
@@ -78,10 +77,9 @@ mod tests {
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        table_setting::tests::create_table(&conn);
+        let conn = create_test_database(true);
 
-        let user_id = table_user::tests::any_user(&conn).id;
+        let user_id = any_user(&conn).id;
 
         assert!(
             TableSetting::<RecordLabelPreset>::get_all(&conn, user_id)

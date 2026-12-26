@@ -201,25 +201,66 @@ thread_local! {
 #[cfg(test)]
 pub mod tests {
 
+    use chrono::Local;
     use tempfile::tempdir;
+    use uuid::Uuid;
 
     use crate::{
         backend::database::{
-            db::{create_database, enable_fk_constraints, sqlite_version},
+            db::{create_database, database_init, enable_fk_constraints, sqlite_version},
             tables::{
-                table::RecordInsert,
-                tape::{self, table_tape::TableTape},
+                table::RecordInsert, tape::table_tape::TableTape, user::table_user::TableUser,
             },
         },
-        shared::models::database::tape::model_tape::RecordTape,
+        shared::models::database::{
+            tape::model_tape::RecordTape,
+            user::{
+                model_user::{ColourMode, FileTheme, IconTheme, RecordUserConfig},
+                model_user_sensitive::{HashAlgorithm, RecordUser},
+            },
+        },
     };
 
-    pub fn create_test_database() -> rusqlite::Connection {
+    pub fn create_test_database(init: bool) -> rusqlite::Connection {
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         assert_eq!(enable_fk_constraints(&conn).unwrap(), 0);
-        conn
+        if init {
+            database_init(conn).unwrap()
+        } else {
+            conn
+        }
     }
 
+    pub fn any_user(db: &rusqlite::Connection) -> RecordUserConfig {
+        TableUser::<RecordUserConfig>::get_all(db)
+            .unwrap()
+            .first()
+            .unwrap()
+            .clone()
+    }
+
+    pub fn create_additional_user(db: &rusqlite::Connection) -> RecordUser {
+        let mut new_user = RecordUser {
+            id: 0,
+            username: Uuid::new_v4().to_string(),
+            description: "description".to_string(),
+            hash: "#hash".to_string(),
+            salt: "#salt".to_string(),
+            algorithm: HashAlgorithm::latest(),
+            enabled: true,
+            created: Local::now(),
+            language: 0,
+            avatar: "".to_string(),
+            system_theme: ColourMode::Dark,
+            icon_theme: IconTheme::Tabler,
+            file_theme: FileTheme::Breeze,
+            accent_colour: "".to_string(),
+        };
+        new_user.id = TableUser::<RecordUser>::insert(db, &new_user).unwrap();
+        new_user
+    }
+
+    // Expects TableTape to exist
     fn check_foreign_keys_constraints(db: &rusqlite::Connection) {
         assert_eq!(
             db.pragma_query_value(None, "foreign_keys", |row| {
@@ -236,9 +277,6 @@ pub mod tests {
             tape_type_id: 99999,    // Not valid fk
             ..RecordTape::default()
         };
-        if !db.table_exists(None, "tape").unwrap() {
-            tape::table_tape::tests::create_table(db); // Create needed tables
-        }
         assert!(TableTape::insert(db, &bad_record).is_err());
         let insert_result = TableTape::insert(db, &bad_record);
         assert!(format!("{}", insert_result.unwrap_err()).contains("FOREIGN KEY"));
@@ -246,7 +284,7 @@ pub mod tests {
 
     #[test]
     fn create_database_temp_memory() {
-        let db = create_test_database();
+        let db = create_test_database(true);
         check_foreign_keys_constraints(&db);
     }
 
@@ -260,7 +298,7 @@ pub mod tests {
 
     #[test]
     fn check_sqlite_version() {
-        let db = create_test_database();
+        let db = create_test_database(false);
         assert_eq!(sqlite_version(&db).unwrap(), "3.55.0");
     }
 }

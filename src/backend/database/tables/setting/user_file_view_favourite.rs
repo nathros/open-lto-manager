@@ -116,21 +116,17 @@ mod tests {
 
     use crate::{
         backend::database::{
-            db::tests::create_test_database,
-            tables::{
-                setting::table_setting::{self, TableSetting},
-                user::table_user,
-            },
+            db::tests::{any_user, create_test_database},
+            tables::setting::table_setting::TableSetting,
         },
         shared::models::database::setting::model_file_view_favourite::RecordFileViewFavourite,
     };
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        table_setting::tests::create_table(&conn);
+        let conn = create_test_database(true);
 
-        let user_id = table_user::tests::any_user(&conn).id;
+        let user_id = any_user(&conn).id;
 
         // User has none set
         assert!(

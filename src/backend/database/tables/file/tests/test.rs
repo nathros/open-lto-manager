@@ -6,16 +6,9 @@ use crate::backend::database::{
             tests::test_data::{get_file_test_data_1, get_test_tape},
         },
         table::RecordInsert,
-        tape::{self, table_tape::TableTape},
+        tape::table_tape::TableTape,
     },
 };
-
-fn create_table() -> rusqlite::Connection {
-    let conn = create_test_database();
-    // TableFile depends on TableManufacturer, TableTapeType and TableTape, so these must be created first
-    tape::table_tape::tests::create_table(&conn); // This creates TableManufacturer and TableTapeType
-    conn
-}
 
 fn insert_test_data(db: &rusqlite::Connection) {
     let tape_1 = get_test_tape();
@@ -29,17 +22,17 @@ fn insert_test_data(db: &rusqlite::Connection) {
 
 #[test]
 fn create() {
-    let _db = create_table();
+    let _db = create_test_database(true);
 }
 
 #[test]
 fn insert() {
-    let _db = create_table();
+    let _db = create_test_database(true);
 }
 
 #[test]
 fn advanced_query() {
-    let db = create_table();
+    let db = create_test_database(true);
     insert_test_data(&db);
 }
 

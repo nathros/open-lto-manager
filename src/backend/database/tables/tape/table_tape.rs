@@ -266,17 +266,13 @@ pub mod tests {
 
     use crate::{
         backend::database::{
-            db::tests::create_test_database,
+            db::tests::{create_additional_user, create_test_database},
             tables::{
-                file,
-                manufacturer::{self, table_manufacturer::TableManufacturer},
-                table::{RecordDelete, RecordInsert, RecordRead, RecordUpdate, TableCreate},
+                manufacturer::table_manufacturer::TableManufacturer,
+                table::{RecordDelete, RecordInsert, RecordRead, RecordUpdate},
                 tape::table_tape::TableTape,
-                tape_type::{self, table_tape_type::TableTapeType},
-                user::{
-                    self,
-                    table_user::{TableUser, tests::create_additional_user},
-                },
+                tape_type::table_tape_type::TableTapeType,
+                user::table_user::TableUser,
             },
         },
         shared::models::database::{
@@ -288,28 +284,6 @@ pub mod tests {
             user::model_user_sensitive::RecordUser,
         },
     };
-
-    pub fn create_table(conn: &rusqlite::Connection) {
-        // TableTape depends on TableUser, TableManufacturer and TableTapeType, so these must be created first
-        user::table_user::tests::create_table(conn);
-        manufacturer::table_manufacturer::tests::create_table(conn);
-        tape_type::table_tape_type::tests::create_table(conn);
-
-        assert!(
-            !conn.table_exists(None, "tape").unwrap(),
-            "New table should be empty"
-        );
-        assert!(
-            TableTape::create_table(conn).is_ok(),
-            "Failed to create tape table"
-        );
-        assert!(
-            conn.table_exists(None, "tape").unwrap(),
-            "create_table() tape reported Ok but table does not exist"
-        );
-
-        file::table_file::tests::create_table(conn); // This will create default user
-    }
 
     fn insert(db: &rusqlite::Connection, user_id: i64) -> i64 {
         let manufacturers = TableManufacturer::get_all(db).unwrap();
@@ -417,8 +391,7 @@ pub mod tests {
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
         let first_user = TableUser::<RecordUser>::get_all(&conn)
             .unwrap()
             .first()

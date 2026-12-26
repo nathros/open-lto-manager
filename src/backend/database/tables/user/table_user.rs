@@ -248,70 +248,24 @@ impl TableUser<RecordUser> {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use chrono::Local;
-    use uuid::Uuid;
 
     use crate::{
         backend::database::{
             db::tests::create_test_database,
             tables::{
-                table::{RecordInsert, RecordRead, TableCreate},
-                tape,
+                table::{RecordInsert, RecordRead},
                 user::table_user::TableUser,
             },
         },
         shared::models::database::user::{
-            model_user::{ColourMode, FileTheme, IconTheme, RecordUserConfig},
+            model_user::{ColourMode, FileTheme, IconTheme},
             model_user_sensitive::{HashAlgorithm, RecordUser},
         },
     };
 
     const TEST_USERNAME: &str = "test1";
-
-    pub fn create_table(conn: &rusqlite::Connection) {
-        assert!(
-            !conn.table_exists(None, "user").unwrap(),
-            "New table should be empty"
-        );
-        assert!(
-            TableUser::<RecordUser>::create_table(conn).is_ok(),
-            "Failed to create table"
-        );
-        assert!(
-            conn.table_exists(None, "user").unwrap(),
-            "create_table() reported Ok but table does not exist"
-        );
-    }
-
-    pub fn any_user(db: &rusqlite::Connection) -> RecordUserConfig {
-        TableUser::<RecordUserConfig>::get_all(db)
-            .unwrap()
-            .first()
-            .unwrap()
-            .clone()
-    }
-
-    pub fn create_additional_user(db: &rusqlite::Connection) -> RecordUser {
-        let mut new_user = RecordUser {
-            id: 0,
-            username: Uuid::new_v4().to_string(),
-            description: "description".to_string(),
-            hash: "#hash".to_string(),
-            salt: "#salt".to_string(),
-            algorithm: HashAlgorithm::latest(),
-            enabled: true,
-            created: Local::now(),
-            language: 0,
-            avatar: "".to_string(),
-            system_theme: ColourMode::Dark,
-            icon_theme: IconTheme::Tabler,
-            file_theme: FileTheme::Breeze,
-            accent_colour: "".to_string(),
-        };
-        new_user.id = TableUser::<RecordUser>::insert(db, &new_user).unwrap();
-        new_user
-    }
 
     fn insert(db: &rusqlite::Connection) {
         let mut new_user = RecordUser {
@@ -361,8 +315,7 @@ pub mod tests {
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        tape::table_tape::tests::create_table(&conn);
+        let conn = create_test_database(true);
         insert(&conn);
         get(&conn);
     }

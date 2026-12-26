@@ -5,10 +5,7 @@ use rusqlite::{Connection, params};
 use crate::{
     backend::database::tables::{
         job_metadata::table_job_metadata::TableJobMetadata,
-        table::{
-            RecordDelete, RecordFill, RecordInsert, RecordRead, RecordUpdate, TableCreate,
-            TableUpdate,
-        },
+        table::{RecordDelete, RecordFill, RecordInsert, RecordUpdate, TableCreate, TableUpdate},
     },
     shared::models::database::job::model_job::RecordJob,
 };
@@ -44,25 +41,6 @@ impl TableCreate<RecordJob> for TableJob<RecordJob> {
 impl TableUpdate<RecordJob> for TableJob<RecordJob> {
     fn update_table(_db: &Connection, _current_version: i64) -> Result<bool, rusqlite::Error> {
         Ok(false)
-    }
-}
-
-impl RecordRead<RecordJob> for TableJob<RecordJob> {
-    fn get(db: &Connection, record_id: i64) -> Result<RecordJob, rusqlite::Error> {
-        db.prepare(
-            "SELECT
-                id,
-                user_id,
-                name,
-                job_type,
-                job_status,
-                start_time,
-                end_time,
-                comment
-            FROM job
-            WHERE id = ?1",
-        )?
-        .query_one([record_id], |row| TableJob::fill(row, 0))
     }
 }
 
@@ -148,6 +126,29 @@ impl RecordFill<RecordJob> for TableJob<RecordJob> {
 }
 
 impl TableJob<RecordJob> {
+    pub fn get(
+        db: &Connection,
+        record_id: i64,
+        user_id: i64,
+    ) -> Result<RecordJob, rusqlite::Error> {
+        db.prepare(
+            "SELECT
+                id,
+                user_id,
+                name,
+                job_type,
+                job_status,
+                start_time,
+                end_time,
+                comment
+            FROM
+                job
+            WHERE
+                id = ?1 AND user_id = ?2",
+        )?
+        .query_one([record_id, user_id], |row| TableJob::fill(row, 0))
+    }
+
     pub fn get_all(db: &Connection, user_id: i64) -> Result<Vec<RecordJob>, rusqlite::Error> {
         db.prepare(
             "SELECT
@@ -171,36 +172,11 @@ impl TableJob<RecordJob> {
 }
 
 #[cfg(test)]
-pub mod tests {
-    use crate::{
-        backend::database::{
-            db::tests::create_test_database,
-            tables::{job::table_job::TableJob, table::TableCreate, user::table_user},
-        },
-        shared::models::database::job::model_job::RecordJob,
-    };
-
-    pub fn create_table(conn: &rusqlite::Connection) {
-        // TableJob depends on TableUser
-        table_user::tests::create_table(conn);
-
-        assert!(
-            !conn.table_exists(None, "job").unwrap(),
-            "New table should be empty"
-        );
-        assert!(
-            TableJob::<RecordJob>::create_table(conn).is_ok(),
-            "Failed to create job table"
-        );
-        assert!(
-            conn.table_exists(None, "job").unwrap(),
-            "create_table() job reported Ok but table does not exist"
-        );
-    }
+mod tests {
+    use crate::backend::database::db::tests::create_test_database;
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let _conn = create_test_database(true);
     }
 }

@@ -260,9 +260,9 @@ impl TableCreate<RecordTapeType> for TableTapeType<RecordTapeType> {
                 native_capacity: bytes_per_gib * 40000,
                 colour_reg: "black".to_string(),
                 colour_hp: "purple".to_string(),
-                colour_worm_reg: "".to_string(),
-                colour_worm_hp: "".to_string(),
-                supports_worm: false,
+                colour_worm_reg: "black".to_string(),
+                colour_worm_hp: "purple".to_string(),
+                supports_worm: true,
                 supports_encryption: true,
                 supports_ltfs: true,
             },
@@ -480,34 +480,14 @@ impl TableTapeType<RecordTapeTypeLabel> {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use crate::{
         backend::database::{
             db::tests::create_test_database,
-            tables::{
-                table::{RecordUpdate, TableCreate},
-                tape_type::table_tape_type::TableTapeType,
-            },
+            tables::{table::RecordUpdate, tape_type::table_tape_type::TableTapeType},
         },
         shared::models::database::tape_type::model_tape_type::RecordTapeType,
     };
-
-    pub fn create_table(conn: &rusqlite::Connection) {
-        assert!(
-            !conn.table_exists(None, "tape_type").unwrap(),
-            "New table should be empty"
-        );
-
-        let create_result = TableTapeType::create_table(conn);
-        if create_result.is_err() {
-            println!("--Error create table: {:?}", create_result);
-        }
-        assert!(create_result.is_ok(), "Failed to create table");
-        assert!(
-            conn.table_exists(None, "tape_type").unwrap(),
-            "create_table() reported Ok but table does not exist"
-        );
-    }
 
     fn update(db: &rusqlite::Connection) {
         let all_records_result = TableTapeType::<RecordTapeType>::get_all(db);
@@ -534,8 +514,7 @@ pub mod tests {
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
         update(&conn);
     }
 }

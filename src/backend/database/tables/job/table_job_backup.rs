@@ -1,21 +1,16 @@
 use rusqlite::Connection;
-use tracing::info;
 
 use crate::{
     backend::database::tables::{
         job::table_job::TableJob,
         job_metadata::table_job_metadata::TableJobMetadata,
-        table::{RecordInsert, RecordInsertBatch, RecordRead},
+        table::{RecordInsert, RecordInsertBatch},
     },
-    shared::models::database::job::model_backup_job::{BackupFile, RecordBackupJob},
+    shared::models::database::job::{
+        model_backup_job::{BackupFile, RecordBackupJob},
+        model_job::RecordJob,
+    },
 };
-
-/*impl RecordRead<RecordBackupJob> for TableJob<RecordBackupJob> {
-    fn get(db: &Connection, record_id: i64) -> Result<RecordBackupJob, rusqlite::Error> {
-        let job = TableJob::get(db, record_id)?;
-        Ok(RecordBackupJob { job, files: vec![] })
-    }
-}*/
 
 impl RecordInsert<RecordBackupJob> for TableJob<RecordBackupJob> {
     fn insert(db: &Connection, record: &RecordBackupJob) -> Result<i64, rusqlite::Error> {
@@ -24,6 +19,20 @@ impl RecordInsert<RecordBackupJob> for TableJob<RecordBackupJob> {
         files.iter_mut().for_each(|f| f.job_id = job_id); // Set new job id
         TableJobMetadata::<BackupFile>::insert_batch(db, &files)?;
         Ok(job_id)
+    }
+}
+
+impl TableJob<RecordBackupJob> {
+    fn get(
+        db: &Connection,
+        record_id: i64,
+        user_id: i64,
+    ) -> Result<RecordBackupJob, rusqlite::Error> {
+        let job = TableJob::<RecordJob>::get(db, record_id, user_id)?;
+        Ok(RecordBackupJob {
+            files: TableJobMetadata::<BackupFile>::get(db, job.id)?,
+            job,
+        })
     }
 }
 
@@ -78,13 +87,50 @@ impl RecordFill<RecordBackupJob> for TableJob<RecordBackupJob> {
 
 #[cfg(test)]
 pub mod tests {
-    use crate::backend::database::{
-        db::tests::create_test_database, tables::job::table_job::tests::create_table,
+    use chrono::Local;
+
+    use crate::{
+        backend::database::{
+            db::tests::{any_user, create_test_database},
+            tables::{job::table_job::TableJob, table::RecordInsert},
+        },
+        shared::models::database::job::{
+            model_backup_job::{BackupFile, RecordBackupJob},
+            model_job::{JobStatus, JobType, RecordJob},
+        },
     };
 
     #[test]
     fn suite() {
-        let conn = create_test_database();
-        create_table(&conn);
+        let conn = create_test_database(true);
+
+        let user = any_user(&conn);
+
+        let mut backup_job_insert = RecordBackupJob {
+            job: RecordJob {
+                id: 0,
+                user_id: user.id,
+                name: "test name".to_string(),
+                job_type: JobType::Backup,
+                job_status: JobStatus::InProgress,
+                start_time: Local::now(),
+                end_time: Local::now(),
+                comment: "comment data".to_string(),
+            },
+            files: vec![BackupFile {
+                id: 1,
+                job_id: 1, // Filled later when RecordJob is inserted
+                source: "source file path".to_string(),
+                dest_path: "destination file path".to_string(),
+                dest_name: "file name".to_string(),
+            }],
+        };
+
+        let insert_result = TableJob::<RecordBackupJob>::insert(&conn, &backup_job_insert);
+        let insert_id = insert_result.unwrap();
+        backup_job_insert.job.id = insert_id; // Set to newly inserted id
+
+        let backup_job_fetch = TableJob::<RecordBackupJob>::get(&conn, insert_id, user.id).unwrap();
+        assert_eq!(backup_job_insert, backup_job_fetch);
     }
 }

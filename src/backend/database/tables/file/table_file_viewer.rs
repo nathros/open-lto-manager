@@ -331,19 +331,18 @@ impl TableFile<FileView> {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use crate::{
         backend::database::{
-            db::tests::create_test_database,
-            tables::{file::table_file::TableFile, tape, user::table_user::tests::any_user},
+            db::tests::{any_user, create_test_database},
+            tables::file::table_file::TableFile,
         },
         shared::models::{database::file::model_file::RecordFile, file_view::FileView},
     };
 
     #[test]
     fn new_dir_add_invalid() {
-        let conn = create_test_database();
-        tape::table_tape::tests::create_table(&conn);
+        let conn = create_test_database(true);
         let user = any_user(&conn);
         let user_root_dir = RecordFile::root_dir(user.id).file_path_virt.unwrap();
 
@@ -370,8 +369,7 @@ pub mod tests {
     #[test]
     fn new_dir_add_nested() {
         let start_count = 2;
-        let conn = create_test_database();
-        tape::table_tape::tests::create_table(&conn);
+        let conn = create_test_database(true);
         let user = any_user(&conn);
         let user_root_dir = RecordFile::root_dir(user.id);
 
